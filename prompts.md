@@ -29,3 +29,9 @@
 - Asked: “commit these changes and push them to GitHub”
 - Changed: Committed the expanded PourPlan requirements in `spec.md`, removed trailing whitespace, and recorded this request.
 - Worked: Yes. The four calculation cases and combined project totals in `spec.md` matched their expected values, and the changes were pushed to GitHub.
+
+## 2026-11-30 — Ty Dowdle
+
+- Asked: “pull the latest changes from github and summerize what my teamates changed from the last session”
+- Changed: Fast-forwarded `main` from `0b053c8` to `4ec2b07` and reviewed Josh Hansen's expanded PourPlan specification and prompt-log updates.
+- Worked: Yes. The specification's four calculation cases and project totals matched their expected values.
