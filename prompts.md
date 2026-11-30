@@ -5,3 +5,9 @@
 - Asked: “initialize a Git repository here, commit AGENTS.md, and publish it to GitHub as a public repository”
 - Changed: Confirmed the repository was already initialized on `main` and `AGENTS.md` was already tracked in commit `ace32a5`. Created the public GitHub repository `jjhansen12/team_concrete_estimator`, added it as `origin`, and pushed `main`. No `spec.md` is present, so there are no spec validation cases to run. Pulling was not possible before the new remote existed.
 - Worked: Yes. GitHub reports the repository as public, the remote contains `AGENTS.md` and `prompts.md`, and the local `main` branch tracks `origin/main`.
+
+## 2026-11-30 — zoepratt04
+
+- Asked: Set up a single-file web app project layout with the required top-level files and numbered folders, document each folder, describe the layout in `AGENTS.md`, and avoid building app features.
+- Changed: Added a minimal `spec.md` because none existed, created a blank-functionality `index.html` shell and the four numbered folders with README files, and documented the file-placement rules in `AGENTS.md`.
+- Worked: Yes. The required top-level files and numbered folders are present, each folder has a README, and `AGENTS.md` documents the layout; all structural checks in `spec.md` passed.
