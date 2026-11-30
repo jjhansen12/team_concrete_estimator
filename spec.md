@@ -1,17 +1,124 @@
-# Project specification
+# PourPlan: Concrete & Rebar Takeoff Estimator
 
-This repository is a single-file web app intended for GitHub Pages. The app
-entry point is the top-level `index.html`.
+## Purpose
+PourPlan lets an estimator or small contractor build a project out of several concrete elements (slabs, footings, walls, columns), then calculates concrete to order, truck loads, rebar weight, and total material cost for the whole project. It replaces the repeated hand calculations and messy spreadsheets used for quick takeoffs.
 
-## Scope
+## Users
+- Primary user: a construction estimator, project engineer, or small contractor preparing a quick material takeoff or bid.
+- To-Do: name one real person (internship supervisor, professor, contractor) who would use this and what they do now.
+- What they already know: basic concrete terms (cubic yards, waste, rebar sizes like #4) and how to read dimensions off plans. They do NOT need to know the formulas.
 
-This setup establishes the project file layout only. It does not define or
-implement application features.
+## Platform and structure
+- Web app: a single `index.html` hosted on GitHub Pages. No backend, no login.
+- Files in the repo:
+  - `spec.md` (this file)
+  - `index.html` (the app)
+  - `validation.md` (validation plan and results)
+  - `README.md` (what the app is, how to use it, link to live site)
+  - `prompts.md` (each member's exported agent chats)
+
+## Screens
+1. Project screen (opens first): shows an example project already loaded. Contains the project settings panel, the list of elements as cards (type, dimensions, concrete, rebar), an "Add element" button, and a live Project Summary panel.
+2. Add/Edit element form: pick the element type, fill in dimensions and rebar, click Save. The form fields change based on the type chosen.
+3. Summary panel (always visible, or below the list on a phone): totals for concrete, trucks, rebar, and cost.
+- To-Do: attach a photo of a paper sketch of these screens.
+
+## Inputs
+
+### Project settings
+- Waste factor (%): number box, 0 to 20, default 5
+- Truck capacity (cu yd): number box, 4 to 12, default 10
+- Concrete price ($/cu yd): number box, default 150
+- Rebar price ($/lb): number box, default 0.85
+- Concrete cover (in): number box, 1 to 4, default 3
+
+### Element (all types)
+- Name: text box (e.g., "Garage slab")
+- Type: dropdown (Slab, Spread footing, Wall, Column)
+- Quantity: number box, 1 to 500, default 1
+- Rebar: on/off toggle, plus bar size dropdown (#3 to #8) and spacing (in)
+
+### Slab
+- Length (ft), width (ft), thickness (in)
+- Rebar: bar size, spacing (in o.c.) each way
+
+### Spread footing
+- Length (ft), width (ft), depth (in)
+- Rebar: bar size, spacing (in o.c.) each way
+
+### Wall
+- Length (ft), height (ft), thickness (in)
+- Rebar: bar size, vertical spacing and horizontal spacing (in o.c.), layers (1 or 2)
+
+### Column
+- Shape: dropdown (Rectangular, Round)
+- Width and depth (in), or diameter (in), and height (ft)
+- Rebar: bar size and number of vertical bars (ties are out of scope)
+
+To-Do: have the agent suggest reasonable min/max ranges for every dimension.
+
+## Calculations
+Variables: L = length (ft), W = width (ft), H = height (ft), t = thickness or depth (in), s = rebar spacing (in), c = cover (in), q = quantity, w = waste fraction.
+
+### Concrete
+- Slab / footing: V_cf = L × W × (t / 12)
+- Wall: V_cf = L × H × (t / 12)
+- Rectangular column: V_cf = (width/12) × (depth/12) × H
+- Round column: V_cf = π × (d/24)² × H
+- Element volume (cu yd) = V_cf × q / 27
+- Element order (cu yd) = element volume × (1 + w)
+- Project order = sum of element orders
+- Truck loads (project level only) = ceil(project order / truck capacity)
+
+### Rebar (rules, so the agent does not invent its own)
+Bars are shortened by 2c on each end (cover). Number of bars = floor(span / spacing) + 1.
+- **Slab / footing grid:**
+  - Bars parallel to L: count = floor(W × 12 / s) + 1, each length = L − 2c/12
+  - Bars parallel to W: count = floor(L × 12 / s) + 1, each length = W − 2c/12
+- **Wall (per layer):**
+  - Vertical bars: count = floor(L × 12 / s_v) + 1, each length = H − 2c/12
+  - Horizontal bars: count = floor(H × 12 / s_h) + 1, each length = L − 2c/12
+  - Multiply by number of layers
+- **Column:** n vertical bars, each length = H − 2c/12
+- Total bar length (ft) × q × unit weight (lb/ft) = rebar weight (lb)
+- Unit weights (lb/ft): #3 = 0.376, #4 = 0.668, #5 = 1.043, #6 = 1.502, #7 = 2.044, #8 = 2.670
+
+### Cost
+- Concrete cost = project order (cu yd) × concrete price
+- Rebar cost = total rebar weight (lb) × rebar price
+- Total = concrete cost + rebar cost
+
+## Outputs
+- Each element card: volume (cu yd), order with waste (cu yd), rebar weight (lb)
+- Project Summary, large and bold: total concrete to order (cu yd), truck loads, total rebar (lb and tons), concrete cost, rebar cost, total cost
+- A table of all elements with their quantities, and a bar chart of concrete by element
+- All numbers shown with units; currency as $ with commas
+- To-Do (stretch): download the summary as CSV
+
+## Look and feel
+Clean and professional, like a commercial estimating tool: white cards, one accent color (construction orange or blue), clear labels with units. The example project from Validation case 4 is loaded when the app first opens. Works on a phone: cards stack vertically and the summary moves below the list. Invalid inputs (negative, blank, out of range) show a red message and are not calculated.
 
 ## Validation
+All cases use cover = 3 in, waste = 5%, truck = 10 cu yd, concrete $150/cu yd, rebar $0.85/lb.
 
-- `AGENTS.md`, `spec.md`, `prompts.md`, and `index.html` are at the repository
-  root.
-- The numbered project folders each contain a `README.md` describing what
-  belongs there.
-- No application functionality is required by this scaffold.
+| # | Inputs | Expected output |
+|---|--------|-----------------|
+| 1 | Slab 20 ft × 30 ft × 4 in, #4 at 12 in each way | Volume 7.41 cu yd; order 7.78 cu yd; 1,224 ft of bar; **817.63 lb** |
+| 2 | 4 spread footings, each 3 ft × 3 ft × 12 in, #4 at 12 in each way | Volume 1.33 cu yd; order 1.40 cu yd; 80 ft of bar; **53.44 lb** |
+| 3 | Wall 40 ft long × 10 ft high × 12 in, #5 at 16 in o.c. each way, 1 layer | Volume 14.81 cu yd; order 15.56 cu yd; 610.5 ft of bar; **636.75 lb** |
+| 4 | Project with elements 1 + 2 + 3 | Order **24.73 cu yd**; **3 trucks**; rebar **1,507.82 lb**; concrete $3,710.00; rebar $1,281.65; total **$4,991.65** |
+
+To-Do: each teammate hand-checks one case independently, then we compare. Add an edge case (e.g., quantity = 0 or blank field) and a column case.
+
+## Agent design review
+To-Do: after the draft is complete, run the "Read spec.md. Don't write any code..." prompt. Record here the agent's questions and suggestions and what we decided about each.
+
+## Out of scope
+- Lap splices, hooks, bends, and rebar waste
+- Stirrups and column ties
+- Formwork, pump, labor, or equipment costs
+- Short-load or delivery fees, or sales tax
+- Steel mesh (WWF), post-tension cables, and fibers
+- Structural design or code checks (this is a takeoff tool, not a design tool)
+- Slopes, openings, and irregular shapes
+- User accounts, cloud saving, or exporting to Excel (CSV is the only stretch export)

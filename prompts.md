@@ -23,3 +23,9 @@
 - Asked: “Pull the latest changes from GitHub and summarize what my teammates changed since my last session.”
 - Changed: Fast-forwarded `main` from `445a302` to `0b053c8`, reviewed the project-layout scaffold and its review-log commit, and recorded this request.
 - Worked: Yes. The pull succeeded and the structural checks in `spec.md` passed.
+
+## 2026-11-30 — Josh Hansen
+
+- Asked: “commit these changes and push them to GitHub”
+- Changed: Committed the expanded PourPlan requirements in `spec.md`, removed trailing whitespace, and recorded this request.
+- Worked: Yes. The four calculation cases and combined project totals in `spec.md` matched their expected values, and the changes were pushed to GitHub.
