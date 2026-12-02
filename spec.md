@@ -89,10 +89,12 @@ Bars are shortened by 2c on each end (cover). Number of bars = floor(span / spac
 - Total = concrete cost + rebar cost
 
 ## Outputs
-- Each element card: volume (cu yd), order with waste (cu yd), rebar weight (lb)
-- Project Summary, large and bold: total concrete to order (cu yd), truck loads, total rebar (lb and tons), concrete cost, rebar cost, total cost
-- A table of all elements with their quantities, and a bar chart of concrete by element
-- All numbers shown with units; currency as $ with commas
+- For each element, show its name, type, quantity, calculated concrete volume (cu yd), concrete order quantity including waste (cu yd), and rebar weight (lb). Keep calculated volume distinct from order quantity.
+- Project Summary, large and easy to find: total concrete to order (cu yd), truck loads, total rebar (lb and tons), concrete cost, rebar cost, and total cost.
+- Show an element-by-element breakdown with quantities. Use a table on wider screens and stacked cards on phones; avoid horizontal scrolling.
+- A bar chart of concrete by element is optional; prioritize the summary and element details.
+- Display concrete volumes and rebar weights to two decimal places, costs to two decimal places, and truck loads as whole loads. Calculate totals using unrounded values.
+- Show units with all quantities; format currency with a dollar sign and commas.
 - To-Do (stretch): download the summary as CSV
 
 ## Look and feel

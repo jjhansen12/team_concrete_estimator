@@ -65,3 +65,9 @@
 - Asked: Review the Outputs section, identify what works and what needs changing, and keep suggestions necessary and uncomplicated; do not build anything.
 - Changed: Reviewed the element and project summaries, units, costs, table, chart, and CSV stretch item. Recommended clarifying displayed precision and waste-inclusive quantities, keeping phone breakdowns free of wide tables, and treating the chart as optional if it adds complexity. No app or specification changes.
 - Worked: Yes. The review is complete, all four specification calculation cases passed, and no app or specification changes were made.
+
+## 2026-12-02 — zoepratt04
+
+- Asked: Apply the agreed necessary changes to the Outputs section of the spec.
+- Changed: Distinguished calculated volume from order quantity including waste, clarified displayed precision and unrounded totals, specified a phone-friendly breakdown without horizontal scrolling, and made the chart optional. No app features were built.
+- Worked: Yes. All four calculation cases passed, and only the Outputs section and request log were changed.
