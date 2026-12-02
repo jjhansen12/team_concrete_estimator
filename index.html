@@ -145,11 +145,159 @@
       background: var(--accent);
       color: #ffffff;
       font-weight: 750;
+      cursor: pointer;
     }
 
     .primary-action:disabled {
       cursor: not-allowed;
       opacity: 0.58;
+    }
+
+    .primary-action:hover:not(:disabled) {
+      background: #7f2a0f;
+    }
+
+    .element-dialog {
+      width: min(680px, calc(100vw - 32px));
+      max-height: min(90vh, 900px);
+      margin: auto;
+      padding: 0;
+      overflow-y: auto;
+      border: 0;
+      border-radius: 16px;
+      box-shadow: 0 24px 70px rgba(13, 30, 43, 0.3);
+      color: var(--ink);
+    }
+
+    .element-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.58);
+    }
+
+    .dialog-content {
+      padding: 24px;
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .dialog-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .dialog-description {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .dialog-close {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 1.35rem;
+      cursor: pointer;
+    }
+
+    .element-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .form-section {
+      margin-top: 20px;
+    }
+
+    .form-section h3,
+    .rebar-fieldset legend {
+      margin: 0 0 11px;
+      font-size: 1rem;
+      font-weight: 750;
+    }
+
+    .rebar-fieldset {
+      margin: 18px 0 0;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .rebar-fieldset legend {
+      padding: 0 5px;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+
+    .rebar-off-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .dialog-feedback {
+      min-height: 1.25em;
+      margin: 12px 0 0;
+      color: #a32118;
+      font-size: 0.88rem;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .element-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card-action {
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+
+    .empty-state {
+      padding: 24px;
+      border: 1px dashed #aeb9c4;
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    :focus-visible {
+      outline: 3px solid #176a9b;
+      outline-offset: 3px;
     }
 
     .project-layout {
@@ -213,7 +361,82 @@
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 16px 20px;
+    }
+
+    .settings-value {
+      display: block;
+      margin-top: 4px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .form-field {
+      min-width: 0;
+    }
+
+    .form-field label {
+      display: block;
+      margin-bottom: 5px;
+      color: #344454;
+      font-size: 0.84rem;
+      font-weight: 650;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 10px;
+      border: 1px solid #aeb9c4;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .form-field input[aria-invalid="true"],
+    .form-field select[aria-invalid="true"] {
+      border-color: #b42318;
+    }
+
+    .field-error {
+      display: block;
+      min-height: 1.15em;
+      margin-top: 4px;
+      color: #a32118;
+      font-size: 0.78rem;
+    }
+
+    .settings-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .settings-feedback {
       margin: 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .secondary-action,
+    .card-action {
+      min-height: 42px;
+      padding: 8px 13px;
+      border: 1px solid #b8c2cb;
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-action:hover,
+    .card-action:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .definition-item {
@@ -221,6 +444,7 @@
     }
 
     .definition-item dt,
+    .definition-label,
     .result-label {
       margin-bottom: 4px;
       color: var(--muted);
@@ -461,12 +685,38 @@
         gap: 14px 12px;
       }
 
+      .settings-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .settings-actions .secondary-action {
+        width: 100%;
+      }
+
       .panel {
         padding: 18px;
       }
 
       .element-card {
         padding: 17px;
+      }
+
+      .element-card-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .element-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .dialog-content {
+        padding: 18px;
+      }
+
+      .dialog-actions > button {
+        flex: 1 1 0;
       }
 
       .element-details {
@@ -518,11 +768,10 @@
         <p id="project-description" class="page-description"></p>
       </div>
       <div>
-        <button class="primary-action" type="button" disabled aria-describedby="editing-note">
+        <button id="add-element-button" class="primary-action" type="button">
           <span aria-hidden="true">+</span>
           Add element
         </button>
-        <p id="editing-note" class="section-note">Element editing will be added next.</p>
       </div>
     </section>
 
@@ -531,10 +780,41 @@
         <div class="section-heading">
           <div>
             <h2 id="settings-title">Project settings</h2>
-            <p class="section-note">Assumptions used for this example</p>
+            <p class="section-note">Update assumptions for this takeoff</p>
           </div>
         </div>
-        <dl id="settings-grid" class="settings-grid"></dl>
+        <form id="project-settings-form" novalidate>
+          <div class="settings-grid">
+            <div class="definition-item">
+              <span class="definition-label">Building type</span>
+              <strong id="building-type-value" class="settings-value">Residential home</strong>
+            </div>
+            <div class="form-field">
+              <label for="setting-waste">Waste factor (%)</label>
+              <input id="setting-waste" name="wasteFactorPercent" type="number" min="0" max="20" step="any" required aria-describedby="setting-error-wasteFactorPercent">
+              <span id="setting-error-wasteFactorPercent" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-field">
+              <label for="setting-truck-capacity">Truck capacity (cu yd)</label>
+              <input id="setting-truck-capacity" name="truckCapacityCuYd" type="number" min="4" max="12" step="any" required aria-describedby="setting-error-truckCapacityCuYd">
+              <span id="setting-error-truckCapacityCuYd" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-field">
+              <label for="setting-rebar-price">Rebar price ($/lb)</label>
+              <input id="setting-rebar-price" name="rebarPricePerLb" type="number" min="0" step="any" required aria-describedby="setting-error-rebarPricePerLb">
+              <span id="setting-error-rebarPricePerLb" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-field">
+              <label for="setting-cover">Concrete cover (in)</label>
+              <input id="setting-cover" name="concreteCoverIn" type="number" min="1" max="4" step="any" required aria-describedby="setting-error-concreteCoverIn">
+              <span id="setting-error-concreteCoverIn" class="field-error" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <p id="settings-feedback" class="settings-feedback" role="status" aria-live="polite"></p>
+            <button class="secondary-action" type="submit">Save settings</button>
+          </div>
+        </form>
       </section>
 
       <section class="elements-panel" aria-labelledby="elements-title">
@@ -592,6 +872,60 @@
       </aside>
     </div>
   </main>
+
+  <dialog id="element-dialog" class="element-dialog" aria-labelledby="element-dialog-title">
+    <div class="dialog-content">
+      <header class="dialog-header">
+        <div>
+          <h2 id="element-dialog-title">Add element</h2>
+          <p class="dialog-description">Enter dimensions and rebar details for this element.</p>
+        </div>
+        <button id="dialog-close" class="dialog-close" type="button" aria-label="Close element form">×</button>
+      </header>
+      <form id="element-form" novalidate>
+        <div class="element-form-grid">
+          <div class="form-field">
+            <label for="element-name">Element name</label>
+            <input id="element-name" name="name" type="text" required aria-describedby="element-error-name">
+            <span id="element-error-name" class="field-error" aria-live="polite"></span>
+          </div>
+          <div class="form-field">
+            <label for="element-type">Element type</label>
+            <select id="element-type" name="type" required aria-describedby="element-error-type"></select>
+            <span id="element-error-type" class="field-error" aria-live="polite"></span>
+          </div>
+          <div class="form-field">
+            <label for="element-quantity">Quantity</label>
+            <input id="element-quantity" name="quantity" type="number" min="1" max="500" step="1" required aria-describedby="element-error-quantity">
+            <span id="element-error-quantity" class="field-error" aria-live="polite"></span>
+          </div>
+          <div class="form-field">
+            <label for="element-mixId">Concrete mix</label>
+            <select id="element-mixId" name="mixId" required aria-describedby="element-error-mixId"></select>
+            <span id="element-error-mixId" class="field-error" aria-live="polite"></span>
+          </div>
+        </div>
+        <section class="form-section" aria-labelledby="dimensions-heading">
+          <h3 id="dimensions-heading">Dimensions</h3>
+          <div id="dimension-fields" class="element-form-grid"></div>
+        </section>
+        <fieldset class="rebar-fieldset">
+          <legend>Rebar</legend>
+          <label class="checkbox-row" for="element-rebarEnabled">
+            <input id="element-rebarEnabled" name="rebarEnabled" type="checkbox">
+            Include rebar
+          </label>
+          <div id="rebar-fields" class="element-form-grid"></div>
+          <p id="rebar-off-note" class="rebar-off-note" hidden>Rebar is not included for this element.</p>
+        </fieldset>
+        <p id="element-form-feedback" class="dialog-feedback" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="dialog-cancel" class="secondary-action" type="button">Cancel</button>
+          <button class="primary-action" type="submit">Save element</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 
   <footer class="site-footer">
     <p>Example project based on Validation case 4. Values are a planning estimate; confirm local material prices with suppliers.</p>
@@ -675,9 +1009,16 @@
     const elementTypeLabels = {
       slab: "Slab",
       "spread-footing": "Spread footing",
-      "foundation-wall": "Foundation wall"
+      "foundation-wall": "Foundation wall",
+      column: "Column"
     };
+    const elementTypes = Object.keys(elementTypeLabels);
     const mixById = new Map(project.mixCatalog.map((mix) => [mix.id, mix]));
+    const elementDialog = document.getElementById("element-dialog");
+    const elementForm = document.getElementById("element-form");
+    let calculationsPending = false;
+    let editingElementId = null;
+    let elementDraft = {};
 
     function formatNumber(value, maximumFractionDigits = 2) {
       return new Intl.NumberFormat("en-US", { maximumFractionDigits }).format(value);
@@ -699,8 +1040,8 @@
       return node;
     }
 
-    function addDefinitionItem(container, label, value, className = "definition-item") {
-      const item = createNode("div", className);
+    function addDefinitionItem(container, label, value) {
+      const item = createNode("div", "definition-item");
       item.append(createNode("dt", "", label), createNode("dd", "", value));
       container.append(item);
     }
@@ -713,20 +1054,30 @@
       if (element.type === "spread-footing") {
         return `${formatNumber(dimensions.lengthFt)} ft × ${formatNumber(dimensions.widthFt)} ft × ${formatNumber(dimensions.depthIn)} in`;
       }
-      return `${formatNumber(dimensions.lengthFt)} ft × ${formatNumber(dimensions.heightFt)} ft × ${formatNumber(dimensions.thicknessIn)} in`;
+      if (element.type === "foundation-wall") {
+        return `${formatNumber(dimensions.lengthFt)} ft × ${formatNumber(dimensions.heightFt)} ft × ${formatNumber(dimensions.thicknessIn)} in`;
+      }
+      if (dimensions.shape === "round") {
+        return `${formatNumber(dimensions.diameterIn)} in diameter × ${formatNumber(dimensions.heightFt)} ft`;
+      }
+      return `${formatNumber(dimensions.widthIn)} in × ${formatNumber(dimensions.depthIn)} in × ${formatNumber(dimensions.heightFt)} ft`;
     }
 
     function getRebarLabel(element) {
       if (!element.rebar.enabled) return "Not included";
       const bar = `#${element.rebar.barSize}`;
       if (element.type === "foundation-wall") {
-        return `${bar}; up to ${formatNumber(element.rebar.verticalSpacingIn, 0)} in o.c. vertical and horizontal; ${element.rebar.layers} layer`;
+        return `${bar}; up to ${formatNumber(element.rebar.verticalSpacingIn, 0)} in o.c. vertical and ${formatNumber(element.rebar.horizontalSpacingIn, 0)} in o.c. horizontal; ${element.rebar.layers} ${element.rebar.layers === 1 ? "layer" : "layers"}`;
+      }
+      if (element.type === "column") {
+        return `${bar}; ${formatNumber(element.rebar.verticalBars, 0)} vertical bars`;
       }
       return `${bar}; up to ${formatNumber(element.rebar.spacingIn, 0)} in o.c. each way`;
     }
 
     function renderElement(element) {
       const card = createNode("article", "element-card");
+      card.dataset.elementId = element.id;
       const header = createNode("header", "element-card-header");
       const titleGroup = createNode("div");
       const title = createNode("h3", "", element.name);
@@ -735,35 +1086,46 @@
         "quantity-pill",
         `${formatNumber(element.quantity, 0)} ${element.quantity === 1 ? element.quantityUnit : `${element.quantityUnit}s`}`
       );
-      titleGroup.append(
-        createNode("p", "element-type", elementTypeLabels[element.type]),
-        title
-      );
-      header.append(titleGroup, quantity);
+      titleGroup.append(createNode("p", "element-type", elementTypeLabels[element.type]), title);
+
+      const actions = createNode("div", "element-card-actions");
+      const editButton = createNode("button", "card-action", "Edit");
+      editButton.type = "button";
+      editButton.dataset.action = "edit";
+      editButton.setAttribute("aria-label", `Edit ${element.name}`);
+      const removeButton = createNode("button", "card-action", "Remove");
+      removeButton.type = "button";
+      removeButton.dataset.action = "remove";
+      removeButton.setAttribute("aria-label", `Remove ${element.name}`);
+      actions.append(editButton, removeButton);
+      header.append(titleGroup, actions, quantity);
 
       const details = createNode("dl", "element-details");
       addDefinitionItem(details, "Dimensions", getDimensionsLabel(element));
       addDefinitionItem(details, "Concrete mix", mixById.get(element.mixId).name);
       addDefinitionItem(details, "Rebar", getRebarLabel(element));
 
-      if (element.type === "foundation-wall") {
-        addDefinitionItem(
-          details,
-          "Rebar layout",
-          `${formatNumber(element.results.verticalBars, 0)} vertical bars at ${formatNumber(element.results.actualVerticalSpacingIn)} in o.c.; ${formatNumber(element.results.horizontalBars, 0)} horizontal bars at ${formatNumber(element.results.actualHorizontalSpacingIn)} in o.c.`
-        );
-      }
-
       const results = createNode("div", "element-results");
-      const metrics = [
-        ["Calculated volume", `${formatNumber(element.results.volumeCuYd)} cu yd`],
-        ["Order including waste", `${formatNumber(element.results.orderCuYd)} cu yd`],
-        ["Rebar weight", `${formatNumber(element.results.rebarWeightLb)} lb`]
-      ];
-      for (const [label, value] of metrics) {
-        const metric = createNode("div", "result-item");
-        metric.append(createNode("span", "result-label", label), createNode("strong", "result-value", value));
-        results.append(metric);
+      if (calculationsPending) {
+        results.append(createNode("p", "settings-feedback", "Calculations pending."));
+      } else {
+        if (element.type === "foundation-wall") {
+          addDefinitionItem(
+            details,
+            "Rebar layout",
+            `${formatNumber(element.results.verticalBars, 0)} vertical bars at ${formatNumber(element.results.actualVerticalSpacingIn)} in o.c.; ${formatNumber(element.results.horizontalBars, 0)} horizontal bars at ${formatNumber(element.results.actualHorizontalSpacingIn)} in o.c.`
+          );
+        }
+        const metrics = [
+          ["Calculated volume", `${formatNumber(element.results.volumeCuYd)} cu yd`],
+          ["Order including waste", `${formatNumber(element.results.orderCuYd)} cu yd`],
+          ["Rebar weight", `${formatNumber(element.results.rebarWeightLb)} lb`]
+        ];
+        for (const [label, value] of metrics) {
+          const metric = createNode("div", "result-item");
+          metric.append(createNode("span", "result-label", label), createNode("strong", "result-value", value));
+          results.append(metric);
+        }
       }
 
       card.append(header, details, results);
@@ -772,32 +1134,44 @@
 
     function renderProject() {
       const { settings, elements, summary } = project;
-      const projectDescription = `${project.buildingType} · Example loaded from Validation case 4`;
       document.getElementById("project-title").textContent = project.name;
-      document.getElementById("project-description").textContent = projectDescription;
-      document.getElementById("element-count").textContent = `${elements.length} elements`;
+      document.getElementById("project-description").textContent = calculationsPending
+        ? `${project.buildingType} · Calculations pending`
+        : `${project.buildingType} · Example loaded from Validation case 4`;
+      document.getElementById("building-type-value").textContent = project.buildingType;
+      document.getElementById("element-count").textContent =
+        `${elements.length} ${elements.length === 1 ? "element" : "elements"}`;
 
-      const settingsGrid = document.getElementById("settings-grid");
-      const settingsItems = [
-        ["Building type", project.buildingType],
-        ["Waste factor", `${formatNumber(settings.wasteFactorPercent, 0)}%`],
-        ["Truck capacity", `${formatNumber(settings.truckCapacityCuYd, 0)} cu yd`],
-        ["Rebar price", `${formatCurrency(settings.rebarPricePerLb)}/lb`],
-        ["Concrete cover", `${formatNumber(settings.concreteCoverIn, 0)} in`]
-      ];
-      for (const [label, value] of settingsItems) {
-        addDefinitionItem(settingsGrid, label, value);
-      }
+      document.getElementById("setting-waste").value = settings.wasteFactorPercent;
+      document.getElementById("setting-truck-capacity").value = settings.truckCapacityCuYd;
+      document.getElementById("setting-rebar-price").value = settings.rebarPricePerLb;
+      document.getElementById("setting-cover").value = settings.concreteCoverIn;
 
       const elementList = document.getElementById("element-list");
-      for (const element of elements) {
-        elementList.append(renderElement(element));
+      elementList.replaceChildren();
+      if (elements.length === 0) {
+        elementList.append(createNode("p", "empty-state", "No elements yet. Use Add element to start this takeoff."));
+      } else {
+        for (const element of elements) {
+          elementList.append(renderElement(element));
+        }
+      }
+
+      document.getElementById("summary-capacity").textContent = `${formatNumber(settings.truckCapacityCuYd, 0)} cu yd`;
+      if (calculationsPending) {
+        document.getElementById("summary-concrete").textContent = "Pending";
+        document.getElementById("summary-trucks").textContent = "Truck loads pending";
+        document.getElementById("summary-rebar").textContent = "Pending";
+        document.getElementById("summary-rebar-tons").textContent = "";
+        document.getElementById("summary-concrete-cost").textContent = "Pending";
+        document.getElementById("summary-rebar-cost").textContent = "Pending";
+        document.getElementById("summary-total-cost").textContent = "Pending";
+        document.getElementById("summary-footnote").textContent = "Calculations will be available in a later stage.";
+        return;
       }
 
       document.getElementById("summary-concrete").textContent = `${formatNumber(summary.concreteOrderCuYd)} cu yd`;
       document.getElementById("summary-trucks").textContent = `${formatNumber(summary.truckLoads, 0)} truck loads`;
-      document.getElementById("summary-capacity").textContent =
-        `${formatNumber(settings.truckCapacityCuYd, 0)} cu yd`;
       document.getElementById("summary-rebar").textContent = `${formatNumber(summary.totalRebarLb)} lb`;
       document.getElementById("summary-rebar-tons").textContent =
         `${formatNumber(summary.totalRebarShortTons)} short tons`;
@@ -807,6 +1181,462 @@
       document.getElementById("summary-footnote").textContent =
         `Includes ${formatNumber(settings.wasteFactorPercent, 0)}% concrete waste.`;
     }
+
+    function makeElementField(container, labelText, name, value, options = {}) {
+      const wrapper = createNode("div", "form-field");
+      const id = `element-${name}`;
+      const errorId = `element-error-${name}`;
+      const label = createNode("label", "", labelText);
+      label.htmlFor = id;
+      let control;
+      if (options.choices) {
+        control = document.createElement("select");
+        for (const [choiceValue, choiceLabel] of options.choices) {
+          const option = createNode("option", "", choiceLabel);
+          option.value = choiceValue;
+          control.append(option);
+        }
+      } else {
+        control = document.createElement("input");
+        control.type = options.inputType || "number";
+        if (control.type === "number") control.step = options.step || "any";
+      }
+      control.id = id;
+      control.name = name;
+      control.required = options.required !== false;
+      control.setAttribute("aria-describedby", errorId);
+      if (options.min !== undefined) control.min = options.min;
+      if (options.max !== undefined) control.max = options.max;
+      if (value !== undefined && value !== null) control.value = value;
+      wrapper.append(label, control, createNode("span", "field-error", ""));
+      wrapper.lastChild.id = errorId;
+      wrapper.lastChild.setAttribute("aria-live", "polite");
+      container.append(wrapper);
+      return control;
+    }
+
+    function getDraftValue(name, fallback) {
+      return Object.prototype.hasOwnProperty.call(elementDraft, name) ? elementDraft[name] : fallback;
+    }
+
+    function captureElementDraft() {
+      for (const [name, value] of new FormData(elementForm).entries()) {
+        elementDraft[name] = value;
+      }
+      elementDraft.rebarEnabled = elementForm.elements.namedItem("rebarEnabled").checked;
+    }
+
+    function populateSelect(select, options, selectedValue) {
+      select.replaceChildren();
+      for (const [value, label] of options) {
+        const option = createNode("option", "", label);
+        option.value = value;
+        select.append(option);
+      }
+      if (selectedValue !== undefined) select.value = String(selectedValue);
+    }
+
+    function renderElementForm() {
+      populateSelect(
+        elementForm.elements.namedItem("type"),
+        elementTypes.map((type) => [type, elementTypeLabels[type]]),
+        elementDraft.type
+      );
+      populateSelect(
+        elementForm.elements.namedItem("mixId"),
+        project.mixCatalog.map((mix) => [mix.id, mix.name]),
+        elementDraft.mixId || "standard-4000"
+      );
+      elementForm.elements.namedItem("name").value = elementDraft.name || "";
+      elementForm.elements.namedItem("quantity").value = getDraftValue("quantity", 1);
+      elementForm.elements.namedItem("rebarEnabled").checked = Boolean(elementDraft.rebarEnabled);
+
+      const dimensions = document.getElementById("dimension-fields");
+      dimensions.replaceChildren();
+      if (elementDraft.type === "slab") {
+        makeElementField(dimensions, "Length (ft)", "lengthFt", getDraftValue("lengthFt", 20), { min: "0" });
+        makeElementField(dimensions, "Width (ft)", "widthFt", getDraftValue("widthFt", 30), { min: "0" });
+        makeElementField(dimensions, "Thickness (in)", "thicknessIn", getDraftValue("thicknessIn", 4), { min: "0" });
+      } else if (elementDraft.type === "spread-footing") {
+        makeElementField(dimensions, "Length (ft)", "lengthFt", getDraftValue("lengthFt", 3), { min: "0" });
+        makeElementField(dimensions, "Width (ft)", "widthFt", getDraftValue("widthFt", 3), { min: "0" });
+        makeElementField(dimensions, "Depth (in)", "depthIn", getDraftValue("depthIn", 12), { min: "0" });
+      } else if (elementDraft.type === "foundation-wall") {
+        makeElementField(dimensions, "Length (ft)", "lengthFt", getDraftValue("lengthFt", 40), { min: "0" });
+        makeElementField(dimensions, "Height (ft)", "heightFt", getDraftValue("heightFt", 10), { min: "0" });
+        makeElementField(dimensions, "Thickness (in)", "thicknessIn", getDraftValue("thicknessIn", 12), { min: "0" });
+      } else {
+        makeElementField(dimensions, "Column shape", "shape", elementDraft.shape || "rectangular", {
+          choices: [["rectangular", "Rectangular"], ["round", "Round"]]
+        });
+        if ((elementDraft.shape || "rectangular") === "round") {
+          makeElementField(dimensions, "Diameter (in)", "diameterIn", getDraftValue("diameterIn", 24), { min: "0" });
+        } else {
+          makeElementField(dimensions, "Width (in)", "widthIn", getDraftValue("widthIn", 12), { min: "0" });
+          makeElementField(dimensions, "Depth (in)", "depthIn", getDraftValue("depthIn", 18), { min: "0" });
+        }
+        makeElementField(dimensions, "Height (ft)", "heightFt", getDraftValue("heightFt", 10), { min: "0" });
+      }
+
+      const rebarFields = document.getElementById("rebar-fields");
+      const rebarEnabled = Boolean(elementDraft.rebarEnabled);
+      rebarFields.replaceChildren();
+      document.getElementById("rebar-off-note").hidden = rebarEnabled;
+      if (!rebarEnabled) return;
+
+      makeElementField(
+        rebarFields,
+        "Bar size",
+        "barSize",
+        getDraftValue("barSize", 4),
+        { choices: [3, 4, 5, 6, 7, 8].map((size) => [String(size), `#${size}`]) }
+      );
+      if (elementDraft.type === "foundation-wall") {
+        makeElementField(
+          rebarFields,
+          "Vertical spacing (in o.c.)",
+          "verticalSpacingIn",
+          getDraftValue("verticalSpacingIn", 16),
+          { min: "0" }
+        );
+        makeElementField(
+          rebarFields,
+          "Horizontal spacing (in o.c.)",
+          "horizontalSpacingIn",
+          getDraftValue("horizontalSpacingIn", 16),
+          { min: "0" }
+        );
+        makeElementField(
+          rebarFields,
+          "Rebar layers",
+          "layers",
+          getDraftValue("layers", 1),
+          { choices: [["1", "1 layer"], ["2", "2 layers"]] }
+        );
+      } else if (elementDraft.type === "column") {
+        makeElementField(rebarFields, "Vertical bars", "verticalBars", getDraftValue("verticalBars", 6), {
+          min: "1",
+          step: "1"
+        });
+      } else {
+        makeElementField(rebarFields, "Spacing (in o.c.) each way", "spacingIn", getDraftValue("spacingIn", 12), {
+          min: "0"
+        });
+      }
+    }
+
+    function setFieldError(form, name, message, prefix) {
+      const control = form.elements.namedItem(name);
+      const error = document.getElementById(`${prefix}-error-${name}`);
+      if (message) {
+        control.setAttribute("aria-invalid", "true");
+        error.textContent = message;
+      } else {
+        control.removeAttribute("aria-invalid");
+        error.textContent = "";
+      }
+    }
+
+    function clearFormErrors(form, prefix) {
+      for (const control of form.querySelectorAll("[name]")) {
+        control.removeAttribute("aria-invalid");
+      }
+      for (const error of form.querySelectorAll(".field-error")) {
+        error.textContent = "";
+      }
+      const feedback = document.getElementById(`${prefix}-feedback`);
+      if (feedback) feedback.textContent = "";
+    }
+
+    function getElementTypeDefaults(type) {
+      if (type === "spread-footing") {
+        return { type, lengthFt: 3, widthFt: 3, depthIn: 12, barSize: 4, spacingIn: 12 };
+      }
+      if (type === "foundation-wall") {
+        return {
+          type,
+          lengthFt: 40,
+          heightFt: 10,
+          thicknessIn: 12,
+          barSize: 4,
+          verticalSpacingIn: 16,
+          horizontalSpacingIn: 16,
+          layers: 1
+        };
+      }
+      if (type === "column") {
+        return {
+          type,
+          shape: "rectangular",
+          widthIn: 12,
+          depthIn: 18,
+          heightFt: 10,
+          barSize: 4,
+          verticalBars: 6
+        };
+      }
+      return { type: "slab", lengthFt: 20, widthFt: 30, thicknessIn: 4, barSize: 4, spacingIn: 12 };
+    }
+
+    function validateProjectSettings() {
+      const form = document.getElementById("project-settings-form");
+      clearFormErrors(form, "settings");
+      const values = {
+        wasteFactorPercent: form.elements.namedItem("wasteFactorPercent").value === "" ? NaN : Number(form.elements.namedItem("wasteFactorPercent").value),
+        truckCapacityCuYd: form.elements.namedItem("truckCapacityCuYd").value === "" ? NaN : Number(form.elements.namedItem("truckCapacityCuYd").value),
+        rebarPricePerLb: form.elements.namedItem("rebarPricePerLb").value === "" ? NaN : Number(form.elements.namedItem("rebarPricePerLb").value),
+        concreteCoverIn: form.elements.namedItem("concreteCoverIn").value === "" ? NaN : Number(form.elements.namedItem("concreteCoverIn").value)
+      };
+      const checks = [
+        ["wasteFactorPercent", Number.isFinite(values.wasteFactorPercent) && values.wasteFactorPercent >= 0 && values.wasteFactorPercent <= 20, "Enter a waste factor from 0% to 20%."],
+        ["truckCapacityCuYd", Number.isFinite(values.truckCapacityCuYd) && values.truckCapacityCuYd >= 4 && values.truckCapacityCuYd <= 12, "Enter a truck capacity from 4 to 12 cu yd."],
+        ["rebarPricePerLb", Number.isFinite(values.rebarPricePerLb) && values.rebarPricePerLb >= 0, "Enter a rebar price of $0.00/lb or more."],
+        ["concreteCoverIn", Number.isFinite(values.concreteCoverIn) && values.concreteCoverIn >= 1 && values.concreteCoverIn <= 4, "Enter concrete cover from 1 to 4 in."]
+      ];
+      let firstInvalid = null;
+      for (const [name, valid, message] of checks) {
+        if (!valid) {
+          setFieldError(form, name, message, "setting");
+          firstInvalid = firstInvalid || form.elements.namedItem(name);
+        }
+      }
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return false;
+      }
+      project.settings = values;
+      calculationsPending = true;
+      renderProject();
+      document.getElementById("settings-feedback").textContent = "Settings saved. Calculations pending.";
+      return true;
+    }
+
+    function validateElementForm() {
+      clearFormErrors(elementForm, "element");
+      const values = Object.fromEntries(new FormData(elementForm).entries());
+      const enabled = elementForm.elements.namedItem("rebarEnabled").checked;
+      let firstInvalid = null;
+      const error = (name, message) => {
+        setFieldError(elementForm, name, message, "element");
+        firstInvalid = firstInvalid || elementForm.elements.namedItem(name);
+      };
+      const number = (name) => {
+        const value = Number(values[name]);
+        return values[name] !== undefined && values[name] !== "" && Number.isFinite(value) ? value : NaN;
+      };
+
+      if (!values.name || !values.name.trim()) error("name", "Enter an element name.");
+      if (!elementTypes.includes(values.type)) error("type", "Choose an element type.");
+      if (!mixById.has(values.mixId)) error("mixId", "Choose a concrete mix.");
+
+      const quantity = number("quantity");
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 500) {
+        error("quantity", "Enter a whole-number quantity from 1 to 500.");
+      }
+
+      const dimensionNames = values.type === "slab"
+        ? ["lengthFt", "widthFt", "thicknessIn"]
+        : values.type === "spread-footing"
+          ? ["lengthFt", "widthFt", "depthIn"]
+          : values.type === "foundation-wall"
+            ? ["lengthFt", "heightFt", "thicknessIn"]
+            : values.type === "column"
+              ? [values.shape === "round" ? "diameterIn" : "widthIn", ...(values.shape === "round" ? [] : ["depthIn"]), "heightFt"]
+              : [];
+      for (const name of dimensionNames) {
+        if (!(number(name) > 0)) error(name, "Enter a dimension greater than 0.");
+      }
+      if (values.type === "column" && !["rectangular", "round"].includes(values.shape)) {
+        error("shape", "Choose rectangular or round.");
+      }
+
+      if (enabled) {
+        const barSize = number("barSize");
+        if (!Number.isInteger(barSize) || barSize < 3 || barSize > 8) {
+          error("barSize", "Choose a bar size from #3 to #8.");
+        }
+        const positiveFields = values.type === "foundation-wall"
+          ? ["verticalSpacingIn", "horizontalSpacingIn"]
+          : values.type === "column"
+            ? ["verticalBars"]
+            : ["spacingIn"];
+        for (const name of positiveFields) {
+          const value = number(name);
+          if (!(value > 0) || (name === "verticalBars" && !Number.isInteger(value))) {
+            error(name, name === "verticalBars" ? "Enter a positive whole number of vertical bars." : "Enter a spacing greater than 0 in.");
+          }
+        }
+        if (values.type === "foundation-wall" && !["1", "2"].includes(values.layers)) {
+          error("layers", "Choose 1 or 2 rebar layers.");
+        }
+
+        const cover = project.settings.concreteCoverIn;
+        const layoutSpans = values.type === "slab" || values.type === "spread-footing"
+          ? [["lengthFt", number("lengthFt") * 12], ["widthFt", number("widthFt") * 12]]
+          : values.type === "foundation-wall"
+            ? [["lengthFt", number("lengthFt") * 12], ["heightFt", number("heightFt") * 12]]
+            : [["heightFt", number("heightFt") * 12]];
+        for (const [name, spanIn] of layoutSpans) {
+          if (Number.isFinite(spanIn) && !(spanIn > 2 * cover)) {
+            error(name, `Must exceed twice the concrete cover (${formatNumber(2 * cover)} in).`);
+          }
+        }
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        document.getElementById("element-form-feedback").textContent = "Fix the highlighted fields before saving.";
+        return null;
+      }
+      return { values, enabled };
+    }
+
+    function makeElementFromForm(values, enabled) {
+      const type = values.type;
+      let dimensions;
+      if (type === "slab") {
+        dimensions = { lengthFt: Number(values.lengthFt), widthFt: Number(values.widthFt), thicknessIn: Number(values.thicknessIn) };
+      } else if (type === "spread-footing") {
+        dimensions = { lengthFt: Number(values.lengthFt), widthFt: Number(values.widthFt), depthIn: Number(values.depthIn) };
+      } else if (type === "foundation-wall") {
+        dimensions = { lengthFt: Number(values.lengthFt), heightFt: Number(values.heightFt), thicknessIn: Number(values.thicknessIn) };
+      } else if (values.shape === "round") {
+        dimensions = { shape: "round", diameterIn: Number(values.diameterIn), heightFt: Number(values.heightFt) };
+      } else {
+        dimensions = { shape: "rectangular", widthIn: Number(values.widthIn), depthIn: Number(values.depthIn), heightFt: Number(values.heightFt) };
+      }
+
+      let rebar = { enabled };
+      if (enabled) {
+        rebar = { enabled, barSize: Number(values.barSize) };
+        if (type === "foundation-wall") {
+          rebar.verticalSpacingIn = Number(values.verticalSpacingIn);
+          rebar.horizontalSpacingIn = Number(values.horizontalSpacingIn);
+          rebar.layers = Number(values.layers);
+        } else if (type === "column") {
+          rebar.verticalBars = Number(values.verticalBars);
+        } else {
+          rebar.spacingIn = Number(values.spacingIn);
+          rebar.layout = "each-way";
+        }
+      }
+      const quantityUnit = type === "spread-footing" ? "footing" : type === "foundation-wall" ? "wall" : type;
+      const existing = editingElementId ? project.elements.find((element) => element.id === editingElementId) : null;
+      return {
+        id: editingElementId || `element-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        name: values.name.trim(),
+        type,
+        quantity: Number(values.quantity),
+        quantityUnit,
+        dimensions,
+        mixId: values.mixId,
+        rebar,
+        results: existing ? existing.results : null
+      };
+    }
+
+    function openElementDialog(element) {
+      editingElementId = element ? element.id : null;
+      if (element) {
+        elementDraft = {
+          name: element.name,
+          type: element.type,
+          quantity: element.quantity,
+          mixId: element.mixId,
+          ...element.dimensions,
+          ...element.rebar,
+          rebarEnabled: element.rebar.enabled
+        };
+      } else {
+        elementDraft = {
+          name: "",
+          quantity: 1,
+          mixId: "standard-4000",
+          rebarEnabled: true,
+          ...getElementTypeDefaults("slab")
+        };
+      }
+      clearFormErrors(elementForm, "element");
+      document.getElementById("element-dialog-title").textContent = element ? "Edit element" : "Add element";
+      renderElementForm();
+      elementDialog.showModal();
+      elementForm.elements.namedItem("name").focus();
+    }
+
+    document.getElementById("project-settings-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      validateProjectSettings();
+    });
+
+    document.getElementById("project-settings-form").addEventListener("input", (event) => {
+      const input = event.target;
+      if (input.name) setFieldError(event.currentTarget, input.name, "", "setting");
+      document.getElementById("settings-feedback").textContent = "";
+    });
+
+    document.getElementById("add-element-button").addEventListener("click", () => openElementDialog(null));
+    document.getElementById("dialog-close").addEventListener("click", () => elementDialog.close());
+    document.getElementById("dialog-cancel").addEventListener("click", () => elementDialog.close());
+    elementDialog.addEventListener("close", () => {
+      editingElementId = null;
+    });
+
+    elementForm.addEventListener("change", (event) => {
+      if (["type", "shape", "rebarEnabled"].includes(event.target.name)) {
+        captureElementDraft();
+        if (event.target.name === "type") {
+          const sharedValues = {
+            name: elementDraft.name,
+            quantity: elementDraft.quantity,
+            mixId: elementDraft.mixId,
+            rebarEnabled: elementDraft.rebarEnabled,
+            barSize: elementDraft.barSize || 4
+          };
+          elementDraft = { ...getElementTypeDefaults(event.target.value), ...sharedValues };
+        }
+        if (event.target.name === "shape") elementDraft.shape = event.target.value;
+        if (event.target.name === "rebarEnabled") elementDraft.rebarEnabled = event.target.checked;
+        clearFormErrors(elementForm, "element");
+        renderElementForm();
+      }
+    });
+
+    elementForm.addEventListener("input", (event) => {
+      if (event.target.name && document.getElementById(`element-error-${event.target.name}`)) {
+        setFieldError(elementForm, event.target.name, "", "element");
+      }
+      document.getElementById("element-form-feedback").textContent = "";
+    });
+
+    elementForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const validated = validateElementForm();
+      if (!validated) return;
+      const element = makeElementFromForm(validated.values, validated.enabled);
+      const index = project.elements.findIndex((item) => item.id === element.id);
+      if (index === -1) project.elements.push(element);
+      else project.elements[index] = element;
+      calculationsPending = true;
+      elementDialog.close();
+      renderProject();
+    });
+
+    document.getElementById("element-list").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const card = button.closest(".element-card");
+      const element = project.elements.find((item) => card.dataset.elementId === item.id);
+      if (!element) return;
+      if (button.dataset.action === "edit") {
+        openElementDialog(element);
+        return;
+      }
+      if (window.confirm(`Remove "${element.name}" from this takeoff?`)) {
+        project.elements = project.elements.filter((item) => item.id !== element.id);
+        calculationsPending = true;
+        renderProject();
+      }
+    });
 
     renderProject();
   </script>

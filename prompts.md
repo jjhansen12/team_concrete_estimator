@@ -185,3 +185,9 @@
 - Asked: Pull the latest GitHub changes and summarize what teammates changed since the last session.
 - Changed: Pulled `main` from `1b792c6` to `ed47329` and reviewed Josh Hansen's six-stage team workflow and detailed build plan.
 - Worked: Yes. The documented numeric validation cases passed; zero quantity is outside the permitted range.
+
+## 2026-12-02 — zoepratt04
+
+- Asked: Build Stage 2 of the app.
+- Changed: Added editable project settings and accessible add/edit/remove forms for slabs, spread footings, foundation walls, and rectangular or round columns. Added field-level checks for settings, dimensions, quantities, rebar spacing, concrete cover, bar counts, and mix selection. Updated the interface to mark results pending after edits rather than showing stale fixture calculations.
+- Worked: Yes. Browser checks covered valid and invalid settings, all element types, add/edit/remove, rebar-off behavior, invalid quantity and cover-aware layouts, and mobile/desktop overflow. Validation case 4 displayed the documented totals, case 6 was rejected without changing totals, and the formula-based numeric checks for cases 1–5 and 7 passed. No calculation engine was added; recalculation remains in later stages.
