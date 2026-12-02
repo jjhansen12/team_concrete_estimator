@@ -239,3 +239,9 @@
 - Asked: “Check the code against the validation cases and verify that it works.”
 - Changed: Re-ran all seven validation cases in the browser. No app code changes.
 - Worked: Yes. Cases 1–5 matched their specified outputs, case 6 rejected zero quantity without saving or changing totals, and case 7 produced 7.41 cu yd calculated volume, 7.78 cu yd to order, 0.00 lb rebar, and $1,166.67 total material cost. Case 5 was checked as a standalone project; adding it to the example project can yield a 0.01 lb difference when subtracting already-rounded summaries because totals use full-precision values.
+
+## 2026-12-02 — Ty Dowdle
+
+- Asked: “Start building stage 6 from the spec.md. Only build this stage.”
+- Changed: Confirmed the existing app already has the integrated summary, element breakdown, and calculation behavior. Rechecked validation cases 1–7, responsive widths, keyboard focus, and visible field errors. Added the Pages deployment workflow and usage README.
+- Worked: Partially. GitHub Pages is not enabled for the repository, and the Actions token cannot create the Pages site. The initial deployment failed; a repository administrator must set Settings → Pages → Build and deployment → Source to GitHub Actions before the app can be published.
