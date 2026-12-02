@@ -176,6 +176,12 @@
 
 ## 2026-12-02 — zoepratt04
 
+- Asked: Check the updated project summary against the validation cases and commit/push if it is working.
+- Changed: Verified the displayed Validation case 4 summary in the browser and rechecked the documented numeric expectations. The app still has Stage 1 fixture data; calculation and input-dependent cases are not implemented yet.
+- Worked: Yes. The browser-rendered case 4 summary matches the spec and all documented numeric outputs cross-check; cases needing input/calculation behavior remain for later stages.
+
+## 2026-12-02 — zoepratt04
+
 - Asked: Pull the latest GitHub changes and summarize what teammates changed since the last session.
 - Changed: Pulled `main` from `1b792c6` to `ed47329` and reviewed Josh Hansen's six-stage team workflow and detailed build plan.
 - Worked: Yes. The documented numeric validation cases passed; zero quantity is outside the permitted range.
