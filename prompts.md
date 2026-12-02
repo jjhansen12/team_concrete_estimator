@@ -158,6 +158,12 @@
 
 ## 2026-12-02 — zoepratt04
 
+- Asked: Build Stage 1 of the app.
+- Changed: Replaced the blank `index.html` shell with a responsive project screen, an in-memory project model, and the example from Validation case 4. The element editor and calculation engines remain for later stages.
+- Worked: Yes. Browser checks confirmed the example and project/element areas render at phone and desktop widths without horizontal overflow; all numeric validation cases passed.
+
+## 2026-12-02 — zoepratt04
+
 - Asked: Pull the latest GitHub changes and summarize what teammates changed since the last session.
 - Changed: Pulled `main` from `1b792c6` to `ed47329` and reviewed Josh Hansen's six-stage team workflow and detailed build plan.
 - Worked: Yes. The documented numeric validation cases passed; zero quantity is outside the permitted range.
