@@ -59,3 +59,9 @@
 - Asked: “thanks. commit and push”
 - Changed: Verified the spec update was already committed as `f1ee205` and pushed to `origin/main`; no additional spec changes were needed.
 - Worked: Yes. The requested spec commit is already pushed; all four spec calculation cases passed.
+
+## 2026-12-02 — zoepratt04
+
+- Asked: Review the Outputs section, identify what works and what needs changing, and keep suggestions necessary and uncomplicated; do not build anything.
+- Changed: Reviewed the element and project summaries, units, costs, table, chart, and CSV stretch item. Recommended clarifying displayed precision and waste-inclusive quantities, keeping phone breakdowns free of wide tables, and treating the chart as optional if it adds complexity. No app or specification changes.
+- Worked: Yes. The review is complete, all four specification calculation cases passed, and no app or specification changes were made.
