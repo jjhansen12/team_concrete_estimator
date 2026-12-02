@@ -149,3 +149,9 @@
 - Asked: Add a six-stage team workflow to `spec.md`, assign two stages each to Zoe Pratt, Josh Hansen, and Ty Dowdle, and summarize their prior contributions.
 - Changed: Added stage ownership, implementation scopes, and each teammate's prior project/specification contributions.
 - Worked: Yes. The documented validation cases passed, and the workflow section was committed and pushed.
+
+## 2026-12-02 — Josh Hansen
+
+- Asked: Add a detailed plan for building the app in the six assigned stages at the bottom of `spec.md`, then commit and push.
+- Changed: Added stage-by-stage tasks, ownership, dependencies by sequence, and completion criteria while keeping the single-file GitHub Pages constraint.
+- Worked: Yes. The documented validation cases passed, and the build plan was committed and pushed.

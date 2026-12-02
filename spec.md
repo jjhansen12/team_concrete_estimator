@@ -165,3 +165,36 @@ To-Do: after the draft is complete, run the "Read spec.md. Don't write any code.
 - Structural design or code checks (this is a takeoff tool, not a design tool)
 - Slopes, openings, and irregular shapes
 - User accounts, cloud saving, or exporting to Excel (CSV is the only stretch export)
+
+## Build stages
+Complete the stages in order. Each owner implements the stage, checks its acceptance criteria, and hands it off for teammate review. Keep the app as a single `index.html` for GitHub Pages, with no backend.
+
+### Stage 1 — App shell and project state (Zoe Pratt)
+- Create the semantic page structure and responsive project screen.
+- Define the in-memory project and element data shape; load the example project from Validation case 4.
+- **Complete when:** the example project and its project/element areas render at phone and desktop widths.
+
+### Stage 2 — Settings, forms, and element editing (Zoe Pratt)
+- Build the project settings controls and add, edit, and remove flows for slabs, spread footings, foundation walls, and columns.
+- Show type-appropriate fields, accessible labels and keyboard focus, field-level validation messages, and element cards.
+- **Complete when:** valid elements can be added and edited; invalid or incomplete inputs cannot be saved or calculated; forms remain usable at narrow widths.
+
+### Stage 3 — Concrete calculations (Josh Hansen)
+- Implement per-element concrete volume, quantity, waste-inclusive order, project order, truck loads, and concrete cost using the selected mix price.
+- Keep calculation values unrounded until display and connect the calculation results to the project state.
+- **Complete when:** the concrete outputs in Validation cases 1–5 match their expected values, including the combined project totals in case 4.
+
+### Stage 4 — Rebar calculations (Josh Hansen)
+- Implement cover-aware bar counts, evenly distributed spacing that does not exceed the requested maximum, bar lengths, wall layers, column bars, unit weights, and rebar costs.
+- Treat rebar-off elements as zero rebar weight and cost; prevent invalid quantities, dimensions, and spacings from contributing to calculations.
+- **Complete when:** rebar outputs and spacing in Validation cases 1–5 and 7 match their expected values, and case 6 is rejected.
+
+### Stage 5 — Building types and concrete mixes (Ty Dowdle)
+- Implement building-type suggestions, the editable mix catalog and prices, per-element mix selection, and the rule that tilt-up wall panels are available only for concrete tilt-up warehouses.
+- Add the tilt-up wall panel fields and connect selected mix prices to the concrete calculations.
+- **Complete when:** suggested element types, eligibility rules, mix selections, and mix-specific costs behave as specified without removing general project editing.
+
+### Stage 6 — Summary, integration, and release (Ty Dowdle)
+- Connect the forms, project configuration, and calculation results. Implement the project summary and element-by-element breakdown; keep the chart optional.
+- Check the example project, all seven validation outcomes, responsive layout, keyboard access, and visible text-based errors; then publish the finished single-file app to GitHub Pages.
+- **Complete when:** the summary agrees with the documented full-precision totals, the app passes the specified layout and input checks, and the deployed page is usable.
