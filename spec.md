@@ -121,16 +121,19 @@ For these takeoff formulas, inset each bar by c at each end; bar length is span 
 Use a clean, professional style with white cards, consistent spacing, and one construction accent color (orange or blue). Keep the Add element action obvious and the Project Summary easy to find. Use readable text, sufficient contrast, and clear field labels with units. On narrow screens, stack the element cards and put the summary below the list; on wider screens, show the list and summary side by side. On phones, avoid horizontal scrolling and make controls easy to tap. All controls must be keyboard operable with a visible focus indicator. Show validation errors as clear text near the affected fields, not by color alone, and do not calculate invalid inputs. Load the example project from Validation case 4 when the app first opens.
 
 ## Validation
-All cases use cover = 3 in, waste = 5%, truck = 10 cu yd, the Standard 4,000 psi mix at $150/cu yd, and rebar $0.85/lb.
+Unless a case says otherwise, use cover = 3 in, waste = 5%, truck capacity = 10 cu yd, the Standard 4,000 psi mix at $150/cu yd, and rebar price = $0.85/lb. Calculate with full precision and round displayed quantities and costs to two decimal places.
 
 | # | Inputs | Expected output |
 |---|--------|-----------------|
 | 1 | Slab 20 ft × 30 ft × 4 in, #4 at 12 in each way | Volume 7.41 cu yd; order 7.78 cu yd; 1,224 ft of bar; **817.63 lb** |
 | 2 | 4 spread footings, each 3 ft × 3 ft × 12 in, #4 at 12 in each way | Volume 1.33 cu yd; order 1.40 cu yd; 80 ft of bar; **53.44 lb** |
-| 3 | Foundation wall 40 ft long × 10 ft high × 12 in, #5 at 16 in o.c. each way, 1 layer | Volume 14.81 cu yd; order 15.56 cu yd; 650 ft of bar; **677.95 lb** |
-| 4 | Project with elements 1 + 2 + 3 | Order **24.73 cu yd**; **3 trucks**; rebar **1,549.02 lb**; concrete $3,710.00; rebar $1,316.67; total **$5,026.67** |
+| 3 | Foundation wall 40 ft long × 10 ft high × 12 in, #5 at 16 in o.c. each way, 1 layer | Volume 14.81 cu yd; order 15.56 cu yd; 31 vertical bars at 15.8 in o.c. and 9 horizontal bars at 14.25 in o.c.; 650 ft of bar; **677.95 lb** |
+| 4 | Project with elements 1 + 2 + 3 | Sum unrounded element orders: **24.73 cu yd**; **3 trucks**; rebar **1,549.02 lb**; concrete $3,710.00; rebar $1,316.67; total **$5,026.67** |
+| 5 | One rectangular column, 12 in × 18 in × 10 ft, #4, 6 vertical bars; and one round column, 24 in diameter × 10 ft, #5, 8 vertical bars | Rectangular: volume 0.56 cu yd; order 0.58 cu yd; 57 ft of bar; 38.08 lb. Round: volume 1.16 cu yd; order 1.22 cu yd; 76 ft of bar; 79.27 lb. Combined: order **1.81 cu yd**; **1 truck**; rebar **117.34 lb**; concrete $270.76; rebar $99.74; total **$370.50** |
+| 6 | Otherwise valid slab, 20 ft × 30 ft × 4 in, with quantity = 0 | Reject the quantity with a field-level validation error; do not save or calculate the invalid element, and leave existing project totals unchanged. |
+| 7 | Slab from case 1 with rebar switched off | Volume 7.41 cu yd; order 7.78 cu yd; rebar 0 lb; concrete cost $1,166.67; rebar cost $0.00; total $1,166.67. |
 
-To-Do: each teammate hand-checks one case independently, then we compare. Add an edge case (e.g., quantity = 0 or blank field) and a column case.
+To-Do: each teammate hand-checks one numeric case independently, then compare results.
 
 ## Agent design review
 To-Do: after the draft is complete, run the "Read spec.md. Don't write any code..." prompt. Record here the agent's questions and suggestions and what we decided about each.

@@ -131,3 +131,9 @@
 - Asked: Keep the Agent design review and Out of scope sections unchanged, and make sure everything is committed.
 - Changed: Confirmed `main` was up to date with `origin/main` and the worktree was clean at commit `7501567`; no specification changes were needed.
 - Worked: Yes. The original worktree was clean and up to date; all four current specification calculation cases passed.
+
+## 2026-12-02 — Josh Hansen
+
+- Asked: Pull collaborator changes, review and improve the Validation section, update `spec.md` and `prompts.md`, then commit and push.
+- Changed: Added expected bar counts and actual spacing to the wall case, added rectangular and round column coverage, added a rejected zero-quantity case and a rebar-off case, and clarified full-precision validation totals.
+- Worked: Yes. All numeric validation cases passed; the invalid-quantity case is outside the permitted range.
