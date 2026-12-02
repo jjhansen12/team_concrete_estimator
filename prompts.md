@@ -170,6 +170,12 @@
 
 ## 2026-12-02 — zoepratt04
 
+- Asked: Reorganize the Project summary for readability by grouping each material's order amount with its cost and making total cost prominent.
+- Changed: Grouped concrete quantity and cost together, grouped rebar quantity and cost together, and gave the total material cost a clear final emphasis.
+- Worked: Yes. Desktop and phone checks confirmed the amount/cost groups and total are clear without horizontal overflow; all numeric validation cases passed.
+
+## 2026-12-02 — zoepratt04
+
 - Asked: Pull the latest GitHub changes and summarize what teammates changed since the last session.
 - Changed: Pulled `main` from `1b792c6` to `ed47329` and reviewed Josh Hansen's six-stage team workflow and detailed build plan.
 - Worked: Yes. The documented numeric validation cases passed; zero quantity is outside the permitted range.

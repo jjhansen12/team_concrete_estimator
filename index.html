@@ -330,86 +330,81 @@
       font-size: 1.2rem;
     }
 
-    .summary-highlight-label {
-      display: block;
-      color: var(--navy-soft);
-      font-size: 0.88rem;
-      font-weight: 650;
-    }
-
-    .summary-highlights {
+    .summary-materials {
       display: grid;
-      gap: 11px;
-      margin-bottom: 21px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
-    .summary-highlight {
-      padding: 14px 15px;
+    .summary-material {
+      padding: 15px;
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.07);
     }
 
-    .summary-highlight-value {
-      display: block;
-      margin-top: 4px;
+    .summary-material h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .summary-material-values {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+    }
+
+    .summary-material-values dt {
+      color: var(--navy-soft);
+      font-size: 0.82rem;
+    }
+
+    .summary-material-values dd {
+      margin: 3px 0 0;
       color: #ffffff;
-      font-size: 1.38rem;
+      font-size: 1.08rem;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.025em;
-      line-height: 1.25;
       overflow-wrap: anywhere;
     }
 
-    .summary-highlight-total {
-      border-color: var(--accent);
+    .summary-subvalue {
+      display: block;
+      margin-top: 2px;
+      color: var(--navy-soft);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .summary-material-note {
+      margin: 11px 0 0;
+      color: var(--navy-soft);
+      font-size: 0.82rem;
+    }
+
+    .summary-total {
+      padding: 15px;
+      border-radius: 12px;
       background: var(--accent);
     }
 
-    .summary-details {
-      display: grid;
-      gap: 11px;
-      margin: 0;
-    }
-
-    .summary-fact {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .summary-fact dt {
-      color: var(--navy-soft);
-      font-size: 0.9rem;
-    }
-
-    .summary-fact dd {
-      margin: 0;
-      text-align: right;
-      font-weight: 750;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .summary-costs {
-      display: grid;
-      gap: 9px;
-      margin-top: 18px;
-      padding-top: 13px;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .summary-cost-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--navy-soft);
-      font-size: 0.88rem;
-    }
-
-    .summary-cost-line strong {
+    .summary-total-label {
+      display: block;
       color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .summary-total-value {
+      display: block;
+      margin-top: 3px;
+      color: #ffffff;
+      font-size: 1.85rem;
       font-variant-numeric: tabular-nums;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
     }
 
     .summary-footnote {
@@ -557,35 +552,42 @@
         <div class="section-heading">
           <h2 id="summary-title">Project summary</h2>
         </div>
-        <div class="summary-highlights" aria-label="Priority project totals">
-          <div class="summary-highlight">
-            <span class="summary-highlight-label">Concrete to order</span>
-            <strong id="summary-concrete" class="summary-highlight-value"></strong>
-          </div>
-          <div class="summary-highlight">
-            <span class="summary-highlight-label">Rebar to order</span>
-            <strong id="summary-rebar" class="summary-highlight-value"></strong>
-            <span id="summary-rebar-tons" class="summary-highlight-label"></span>
-          </div>
-          <div class="summary-highlight summary-highlight-total">
-            <span class="summary-highlight-label">Total material cost</span>
-            <strong id="summary-total-cost" class="summary-highlight-value"></strong>
-          </div>
+        <div class="summary-materials">
+          <section class="summary-material" aria-labelledby="summary-concrete-title">
+            <h3 id="summary-concrete-title">Concrete</h3>
+            <dl class="summary-material-values">
+              <div>
+                <dt>To order</dt>
+                <dd id="summary-concrete"></dd>
+              </div>
+              <div>
+                <dt>Cost</dt>
+                <dd id="summary-concrete-cost"></dd>
+              </div>
+            </dl>
+            <p class="summary-material-note"><span id="summary-trucks"></span> · <span id="summary-capacity"></span> per truck</p>
+          </section>
+          <section class="summary-material" aria-labelledby="summary-rebar-title">
+            <h3 id="summary-rebar-title">Rebar</h3>
+            <dl class="summary-material-values">
+              <div>
+                <dt>To order</dt>
+                <dd>
+                  <span id="summary-rebar"></span>
+                  <span id="summary-rebar-tons" class="summary-subvalue"></span>
+                </dd>
+              </div>
+              <div>
+                <dt>Cost</dt>
+                <dd id="summary-rebar-cost"></dd>
+              </div>
+            </dl>
+          </section>
         </div>
-        <dl class="summary-details">
-          <div class="summary-fact">
-            <dt>Truck loads</dt>
-            <dd id="summary-trucks"></dd>
-          </div>
-          <div class="summary-fact">
-            <dt>Concrete cost</dt>
-            <dd id="summary-concrete-cost"></dd>
-          </div>
-          <div class="summary-fact">
-            <dt>Rebar cost</dt>
-            <dd id="summary-rebar-cost"></dd>
-          </div>
-        </dl>
+        <div class="summary-total">
+          <span class="summary-total-label">Total material cost</span>
+          <strong id="summary-total-cost" class="summary-total-value"></strong>
+        </div>
         <p id="summary-footnote" class="summary-footnote"></p>
       </aside>
     </div>
@@ -793,7 +795,9 @@
       }
 
       document.getElementById("summary-concrete").textContent = `${formatNumber(summary.concreteOrderCuYd)} cu yd`;
-      document.getElementById("summary-trucks").textContent = `${formatNumber(summary.truckLoads, 0)} loads`;
+      document.getElementById("summary-trucks").textContent = `${formatNumber(summary.truckLoads, 0)} truck loads`;
+      document.getElementById("summary-capacity").textContent =
+        `${formatNumber(settings.truckCapacityCuYd, 0)} cu yd`;
       document.getElementById("summary-rebar").textContent = `${formatNumber(summary.totalRebarLb)} lb`;
       document.getElementById("summary-rebar-tons").textContent =
         `${formatNumber(summary.totalRebarShortTons)} short tons`;
@@ -801,7 +805,7 @@
       document.getElementById("summary-rebar-cost").textContent = formatCurrency(summary.rebarCost);
       document.getElementById("summary-total-cost").textContent = formatCurrency(summary.totalCost);
       document.getElementById("summary-footnote").textContent =
-        `Includes ${formatNumber(settings.wasteFactorPercent, 0)}% concrete waste and a ${formatNumber(settings.truckCapacityCuYd, 0)} cu yd truck capacity.`;
+        `Includes ${formatNumber(settings.wasteFactorPercent, 0)}% concrete waste.`;
     }
 
     renderProject();
