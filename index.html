@@ -1014,9 +1014,16 @@
     };
     const elementTypes = Object.keys(elementTypeLabels);
     const mixById = new Map(project.mixCatalog.map((mix) => [mix.id, mix]));
+    const rebarUnitWeightsLbPerFt = new Map([
+      [3, 0.376],
+      [4, 0.668],
+      [5, 1.043],
+      [6, 1.502],
+      [7, 2.044],
+      [8, 2.67]
+    ]);
     const elementDialog = document.getElementById("element-dialog");
     const elementForm = document.getElementById("element-form");
-    let rebarCalculationsPending = false;
     let editingElementId = null;
     let elementDraft = {};
 
@@ -1073,6 +1080,97 @@
       project.summary.concreteOrderCuYd = concreteOrderCuYd;
       project.summary.truckLoads = Math.ceil(concreteOrderCuYd / project.settings.truckCapacityCuYd);
       project.summary.concreteCost = concreteCost;
+    }
+
+    function getRebarLayoutSpans(element) {
+      const dimensions = element.dimensions;
+      if (element.type === "slab" || element.type === "spread-footing") {
+        return [dimensions.lengthFt * 12, dimensions.widthFt * 12];
+      }
+      if (element.type === "foundation-wall") {
+        return [dimensions.lengthFt * 12, dimensions.heightFt * 12];
+      }
+      if (element.type === "column") return [dimensions.heightFt * 12];
+      throw new Error(`Unsupported rebar element type: ${element.type}`);
+    }
+
+    function calculateBarLayout(spanIn, requestedSpacingIn, coverIn) {
+      const usableSpanIn = spanIn - 2 * coverIn;
+      if (!Number.isFinite(usableSpanIn) || !(usableSpanIn > 0) || !(requestedSpacingIn > 0)) {
+        throw new Error("Cannot calculate rebar layout with invalid span, spacing, or cover.");
+      }
+      const count = Math.ceil(usableSpanIn / requestedSpacingIn) + 1;
+      return {
+        count,
+        actualSpacingIn: usableSpanIn / (count - 1)
+      };
+    }
+
+    function calculateRebarForElement(element) {
+      if (!element.rebar.enabled) {
+        return { barLengthFt: 0, rebarWeightLb: 0, rebarCost: 0 };
+      }
+
+      const dimensions = element.dimensions;
+      const coverIn = project.settings.concreteCoverIn;
+      if (getRebarLayoutSpans(element).some((spanIn) => !(spanIn > 2 * coverIn))) {
+        throw new Error(`Concrete cover leaves an invalid rebar layout for ${element.name}.`);
+      }
+      const unitWeight = rebarUnitWeightsLbPerFt.get(element.rebar.barSize);
+      if (unitWeight === undefined) throw new Error(`Unsupported rebar size: #${element.rebar.barSize}`);
+
+      let barLengthFt;
+      let layoutResults = {};
+      if (element.type === "slab" || element.type === "spread-footing") {
+        const alongLength = calculateBarLayout(dimensions.widthFt * 12, element.rebar.spacingIn, coverIn);
+        const alongWidth = calculateBarLayout(dimensions.lengthFt * 12, element.rebar.spacingIn, coverIn);
+        const lengthIn = dimensions.lengthFt * 12 - 2 * coverIn;
+        const widthIn = dimensions.widthFt * 12 - 2 * coverIn;
+        barLengthFt = (alongLength.count * lengthIn + alongWidth.count * widthIn) / 12;
+      } else if (element.type === "foundation-wall") {
+        const vertical = calculateBarLayout(dimensions.lengthFt * 12, element.rebar.verticalSpacingIn, coverIn);
+        const horizontal = calculateBarLayout(dimensions.heightFt * 12, element.rebar.horizontalSpacingIn, coverIn);
+        const verticalLengthFt = dimensions.heightFt - 2 * coverIn / 12;
+        const horizontalLengthFt = dimensions.lengthFt - 2 * coverIn / 12;
+        const layers = element.rebar.layers;
+        barLengthFt = (
+          vertical.count * verticalLengthFt + horizontal.count * horizontalLengthFt
+        ) * layers;
+        layoutResults = {
+          verticalBars: vertical.count,
+          actualVerticalSpacingIn: vertical.actualSpacingIn,
+          horizontalBars: horizontal.count,
+          actualHorizontalSpacingIn: horizontal.actualSpacingIn
+        };
+      } else if (element.type === "column") {
+        barLengthFt = element.rebar.verticalBars * (dimensions.heightFt - 2 * coverIn / 12);
+      } else {
+        throw new Error(`Unsupported rebar element type: ${element.type}`);
+      }
+
+      barLengthFt *= element.quantity;
+      const rebarWeightLb = barLengthFt * unitWeight;
+      return {
+        ...layoutResults,
+        barLengthFt,
+        rebarWeightLb,
+        rebarCost: rebarWeightLb * project.settings.rebarPricePerLb
+      };
+    }
+
+    function recalculateRebar() {
+      let totalRebarLb = 0;
+      let rebarCost = 0;
+      for (const element of project.elements) {
+        const results = calculateRebarForElement(element);
+        element.results = { ...element.results, ...results };
+        totalRebarLb += results.rebarWeightLb;
+        rebarCost += results.rebarCost;
+      }
+      project.summary.totalRebarLb = totalRebarLb;
+      project.summary.totalRebarShortTons = totalRebarLb / 2000;
+      project.summary.rebarCost = rebarCost;
+      project.summary.totalCost = project.summary.concreteCost + rebarCost;
     }
 
     function createNode(tagName, className, text) {
@@ -1148,7 +1246,7 @@
       addDefinitionItem(details, "Rebar", getRebarLabel(element));
 
       const results = createNode("div", "element-results");
-      if (element.type === "foundation-wall" && !rebarCalculationsPending) {
+      if (element.type === "foundation-wall" && element.rebar.enabled) {
         addDefinitionItem(
           details,
           "Rebar layout",
@@ -1158,7 +1256,7 @@
       const metrics = [
         ["Calculated volume", `${formatNumber(element.results.volumeCuYd, 2, 2)} cu yd`],
         ["Order including waste", `${formatNumber(element.results.orderCuYd, 2, 2)} cu yd`],
-        ["Rebar weight", rebarCalculationsPending ? "Pending" : `${formatNumber(element.results.rebarWeightLb, 2, 2)} lb`]
+        ["Rebar weight", `${formatNumber(element.results.rebarWeightLb, 2, 2)} lb`]
       ];
       for (const [label, value] of metrics) {
         const metric = createNode("div", "result-item");
@@ -1172,11 +1270,11 @@
 
     function renderProject() {
       recalculateConcrete();
+      recalculateRebar();
       const { settings, elements, summary } = project;
       document.getElementById("project-title").textContent = project.name;
-      document.getElementById("project-description").textContent = rebarCalculationsPending
-        ? `${project.buildingType} · Concrete calculations ready; rebar pending`
-        : `${project.buildingType} · Example loaded from Validation case 4`;
+      document.getElementById("project-description").textContent =
+        `${project.buildingType} · Calculations update as you edit`;
       document.getElementById("building-type-value").textContent = project.buildingType;
       document.getElementById("element-count").textContent =
         `${elements.length} ${elements.length === 1 ? "element" : "elements"}`;
@@ -1201,19 +1299,9 @@
       document.getElementById("summary-trucks").textContent =
         `${formatNumber(summary.truckLoads, 0)} ${summary.truckLoads === 1 ? "truck load" : "truck loads"}`;
       document.getElementById("summary-concrete-cost").textContent = formatCurrency(summary.concreteCost);
-      if (rebarCalculationsPending) {
-        document.getElementById("summary-rebar").textContent = "Pending";
-        document.getElementById("summary-rebar-tons").textContent = "";
-        document.getElementById("summary-rebar-cost").textContent = "Pending";
-        document.getElementById("summary-total-cost").textContent = "Pending";
-        document.getElementById("summary-footnote").textContent =
-          `Includes ${formatNumber(settings.wasteFactorPercent, 0)}% concrete waste. Rebar and total cost await Stage 4.`;
-        return;
-      }
-
-      document.getElementById("summary-rebar").textContent = `${formatNumber(summary.totalRebarLb)} lb`;
+      document.getElementById("summary-rebar").textContent = `${formatNumber(summary.totalRebarLb, 2, 2)} lb`;
       document.getElementById("summary-rebar-tons").textContent =
-        `${formatNumber(summary.totalRebarShortTons)} short tons`;
+        `${formatNumber(summary.totalRebarShortTons, 2, 2)} short tons`;
       document.getElementById("summary-rebar-cost").textContent = formatCurrency(summary.rebarCost);
       document.getElementById("summary-total-cost").textContent = formatCurrency(summary.totalCost);
       document.getElementById("summary-footnote").textContent =
@@ -1442,11 +1530,19 @@
         firstInvalid.focus();
         return false;
       }
+      const invalidRebarElement = project.elements.find((element) =>
+        element.rebar.enabled &&
+        getRebarLayoutSpans(element).some((spanIn) => !(spanIn > 2 * values.concreteCoverIn))
+      );
+      if (invalidRebarElement) {
+        const message = `This cover leaves an invalid rebar layout for "${invalidRebarElement.name}"; each layout span must exceed twice the cover (in).`;
+        setFieldError(form, "concreteCoverIn", message, "setting");
+        form.elements.namedItem("concreteCoverIn").focus();
+        return false;
+      }
       project.settings = values;
-      rebarCalculationsPending = true;
       renderProject();
-      document.getElementById("settings-feedback").textContent =
-        "Settings saved. Concrete calculations updated; rebar calculations await Stage 4.";
+      document.getElementById("settings-feedback").textContent = "Settings saved. Calculations updated.";
       return true;
     }
 
@@ -1655,7 +1751,6 @@
       const index = project.elements.findIndex((item) => item.id === element.id);
       if (index === -1) project.elements.push(element);
       else project.elements[index] = element;
-      rebarCalculationsPending = true;
       elementDialog.close();
       renderProject();
     });
@@ -1672,7 +1767,6 @@
       }
       if (window.confirm(`Remove "${element.name}" from this takeoff?`)) {
         project.elements = project.elements.filter((item) => item.id !== element.id);
-        rebarCalculationsPending = true;
         renderProject();
       }
     });

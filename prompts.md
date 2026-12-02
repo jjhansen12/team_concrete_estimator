@@ -215,3 +215,9 @@
 - Asked: “can you check the validation cases and verify that it still passes?”
 - Changed: Rechecked the shipped example, the concrete outputs for cases 1–5, case 6's invalid-quantity handling, and the concrete portion of case 7 in the browser. Independently recalculated the numeric expectations for cases 1–7. No app code changes.
 - Worked: Partially. Stage 3 concrete checks pass and case 6 is rejected correctly. The full validation suite is not yet implemented: calculated rebar outputs for modified projects, including case 7's zero rebar weight/cost, remain pending Stage 4. The example's initial rebar figures are fixture data, not dynamically calculated.
+
+## 2026-12-02 — Josh Hansen
+
+- Asked: “awesome. push and commit this. Then, let's build stage 4.”
+- Changed: Confirmed the Stage 3 work was already pushed and `main` was up to date. Implemented cover-aware rebar counts and lengths, evenly distributed actual spacing, wall layers, column bars, unit weights, rebar/project costs, and zero rebar for disabled elements. Added a project-settings guard against changing cover in a way that invalidates saved rebar layouts.
+- Worked: Yes. Browser validation passed cases 1–7, including case 6 rejection, case 7 rebar-off totals, wall spacing, two-layer walls, invalid spacing, and cover-layout protection.
