@@ -96,7 +96,7 @@ Bars are shortened by 2c on each end (cover). Number of bars = floor(span / spac
 - To-Do (stretch): download the summary as CSV
 
 ## Look and feel
-Clean and professional, like a commercial estimating tool: white cards, one accent color (construction orange or blue), clear labels with units. The example project from Validation case 4 is loaded when the app first opens. Works on a phone: cards stack vertically and the summary moves below the list. Invalid inputs (negative, blank, out of range) show a red message and are not calculated.
+Use a clean, professional style with white cards, consistent spacing, and one construction accent color (orange or blue). Keep the Add element action obvious and the Project Summary easy to find. Use readable text, sufficient contrast, and clear field labels with units. On narrow screens, stack the element cards and put the summary below the list; on wider screens, show the list and summary side by side. On phones, avoid horizontal scrolling and make controls easy to tap. All controls must be keyboard operable with a visible focus indicator. Show validation errors as clear text near the affected fields, not by color alone, and do not calculate invalid inputs. Load the example project from Validation case 4 when the app first opens.
 
 ## Validation
 All cases use cover = 3 in, waste = 5%, truck = 10 cu yd, concrete $150/cu yd, rebar $0.85/lb.

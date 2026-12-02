@@ -47,3 +47,9 @@
 - Asked: Suggest only the necessary look-and-feel changes while keeping the app uncomplicated.
 - Changed: Recommended a small, consistent visual style, a simple narrow/wide layout rule, accessible labels/focus/error cues, and a clear primary action and project total. No app or specification changes.
 - Worked: Yes. Kept the recommendations focused on essential usability.
+
+## 2026-12-02 — zoepratt04
+
+- Asked: Add the agreed look-and-feel changes to the specification and ensure the app remains readable on phones.
+- Changed: Updated the look-and-feel requirements with a simple visual style, clear primary action and summary, readable mobile content and touch controls, narrow/wide layouts, keyboard focus, and text-based field errors. No app features were built.
+- Worked: Yes. The updated spec is in place, all four calculation cases passed, and no app features were built.
