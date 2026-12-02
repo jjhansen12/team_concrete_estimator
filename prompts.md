@@ -71,3 +71,9 @@
 - Asked: Apply the agreed necessary changes to the Outputs section of the spec.
 - Changed: Distinguished calculated volume from order quantity including waste, clarified displayed precision and unrounded totals, specified a phone-friendly breakdown without horizontal scrolling, and made the chart optional. No app features were built.
 - Worked: Yes. All four calculation cases passed, and only the Outputs section and request log were changed.
+
+## 2026-12-02 — Josh Hansen
+
+- Asked: Implement the agreed calculation improvements in `spec.md`, keep edits to the calculations section, and commit and push the changes. Approved updating affected validation expectations to keep them consistent with maximum bar spacing.
+- Changed: Clarified calculation units, waste conversion, cover and input assumptions, maximum-spacing bar counts, disabled-rebar behavior, column bar length, and full-precision totals. Updated validation cases 3 and 4 for the corrected wall bar count.
+- Worked: Yes. All four validation cases passed; changes were committed and pushed.

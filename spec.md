@@ -58,7 +58,7 @@ PourPlan lets an estimator or small contractor build a project out of several co
 To-Do: have the agent suggest reasonable min/max ranges for every dimension.
 
 ## Calculations
-Variables: L = length (ft), W = width (ft), H = height (ft), t = thickness or depth (in), s = rebar spacing (in), c = cover (in), q = quantity, w = waste fraction.
+Variables: L = length (ft), W = width (ft), H = height (ft), t = thickness or depth (in), d = round column diameter (in), s = rebar spacing (in), s_v and s_h = wall vertical and horizontal spacing (in), c = cover (in), q = quantity, n = vertical bars per column, and w = waste fraction. Convert the entered waste percentage to a fraction (for example, 5% = 0.05); 0 ≤ w ≤ 0.20. V_cf is volume in cubic feet.
 
 ### Concrete
 - Slab / footing: V_cf = L × W × (t / 12)
@@ -67,26 +67,27 @@ Variables: L = length (ft), W = width (ft), H = height (ft), t = thickness or de
 - Round column: V_cf = π × (d/24)² × H
 - Element volume (cu yd) = V_cf × q / 27
 - Element order (cu yd) = element volume × (1 + w)
-- Project order = sum of element orders
+- Project order = sum of unrounded element orders
 - Truck loads (project level only) = ceil(project order / truck capacity)
 
 ### Rebar (rules, so the agent does not invent its own)
-Bars are shortened by 2c on each end (cover). Number of bars = floor(span / spacing) + 1.
+For these takeoff formulas, inset each bar by c at each end; bar length is span − 2c after converting to matching units. For a bar layout across an overall span S (in), require S > 2c and s > 0. Count = ceil((S − 2c) / s) + 1, with bars evenly distributed between the two cover insets. The resulting center-to-center spacing is no greater than s. Use the stated input ranges; concrete dimensions must be positive, quantity q and column bar count n must be positive integers, and truck capacity must be positive. For rebar, require every dimension used as a layout span or bar length to exceed 2c and all entered spacings to be positive. If rebar is off, rebar weight and cost are zero.
 - **Slab / footing grid:**
-  - Bars parallel to L: count = floor(W × 12 / s) + 1, each length = L − 2c/12
-  - Bars parallel to W: count = floor(L × 12 / s) + 1, each length = W − 2c/12
+  - Bars parallel to L: count = ceil((W × 12 − 2c) / s) + 1, each length = L − 2c/12
+  - Bars parallel to W: count = ceil((L × 12 − 2c) / s) + 1, each length = W − 2c/12
 - **Wall (per layer):**
-  - Vertical bars: count = floor(L × 12 / s_v) + 1, each length = H − 2c/12
-  - Horizontal bars: count = floor(H × 12 / s_h) + 1, each length = L − 2c/12
+  - Vertical bars: count = ceil((L × 12 − 2c) / s_v) + 1, each length = H − 2c/12
+  - Horizontal bars: count = ceil((H × 12 − 2c) / s_h) + 1, each length = L − 2c/12
   - Multiply by number of layers
-- **Column:** n vertical bars, each length = H − 2c/12
-- Total bar length (ft) × q × unit weight (lb/ft) = rebar weight (lb)
+- **Column:** n vertical bars, each length = H − 2c/12; total length per column = n × (H − 2c/12)
+- Total bar length per element (ft) × q × unit weight (lb/ft) = rebar weight (lb)
 - Unit weights (lb/ft): #3 = 0.376, #4 = 0.668, #5 = 1.043, #6 = 1.502, #7 = 2.044, #8 = 2.670
 
 ### Cost
 - Concrete cost = project order (cu yd) × concrete price
 - Rebar cost = total rebar weight (lb) × rebar price
 - Total = concrete cost + rebar cost
+- Use unrounded values for calculations and totals; round only displayed quantities and costs. Consequently, displayed element orders may not add exactly to the displayed project order.
 
 ## Outputs
 - For each element, show its name, type, quantity, calculated concrete volume (cu yd), concrete order quantity including waste (cu yd), and rebar weight (lb). Keep calculated volume distinct from order quantity.
@@ -107,8 +108,8 @@ All cases use cover = 3 in, waste = 5%, truck = 10 cu yd, concrete $150/cu yd, r
 |---|--------|-----------------|
 | 1 | Slab 20 ft × 30 ft × 4 in, #4 at 12 in each way | Volume 7.41 cu yd; order 7.78 cu yd; 1,224 ft of bar; **817.63 lb** |
 | 2 | 4 spread footings, each 3 ft × 3 ft × 12 in, #4 at 12 in each way | Volume 1.33 cu yd; order 1.40 cu yd; 80 ft of bar; **53.44 lb** |
-| 3 | Wall 40 ft long × 10 ft high × 12 in, #5 at 16 in o.c. each way, 1 layer | Volume 14.81 cu yd; order 15.56 cu yd; 610.5 ft of bar; **636.75 lb** |
-| 4 | Project with elements 1 + 2 + 3 | Order **24.73 cu yd**; **3 trucks**; rebar **1,507.82 lb**; concrete $3,710.00; rebar $1,281.65; total **$4,991.65** |
+| 3 | Wall 40 ft long × 10 ft high × 12 in, #5 at 16 in o.c. each way, 1 layer | Volume 14.81 cu yd; order 15.56 cu yd; 650 ft of bar; **677.95 lb** |
+| 4 | Project with elements 1 + 2 + 3 | Order **24.73 cu yd**; **3 trucks**; rebar **1,549.02 lb**; concrete $3,710.00; rebar $1,316.67; total **$5,026.67** |
 
 To-Do: each teammate hand-checks one case independently, then we compare. Add an edge case (e.g., quantity = 0 or blank field) and a column case.
 
