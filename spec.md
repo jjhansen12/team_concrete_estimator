@@ -135,6 +135,24 @@ Unless a case says otherwise, use cover = 3 in, waste = 5%, truck capacity = 10 
 
 To-Do: each teammate hand-checks one numeric case independently, then compare results.
 
+## Team workflow
+Build the app in these six stages. The named owner leads implementation and verification; the other teammates review the handoff before work moves to the next stage. Prior contributions listed here are project setup or specification work, not completed app features.
+
+### Zoe Pratt — Stages 1–2
+- Prior work: created the repository layout and blank single-file app shell, and documented the look-and-feel, accessibility, and output requirements.
+1. **App shell and project structure:** implement the page layout, responsive project screen, shared project state, and load the example project.
+2. **Element editor and input validation:** build the add/edit forms for all element types, accessible controls, field-level errors, and responsive element cards.
+
+### Josh Hansen — Stages 3–4
+- Prior work: specified and checked the concrete and rebar formulas, clarified maximum rebar spacing, and expanded the numeric and edge-case validation examples.
+3. **Concrete calculation engine:** implement per-element volume, waste-inclusive order quantities, project truck loads, and concrete costs using each element's selected mix.
+4. **Rebar calculation engine:** implement cover-aware bar counts and lengths, rebar weight and costs, and verify the calculation and invalid-input cases.
+
+### Ty Dowdle — Stages 5–6
+- Prior work: specified building-type suggestions, the concrete mix catalog and element mix selection, conditional tilt-up panels, and the Foundation wall terminology.
+5. **Project configuration:** implement building-type suggestions, mix catalog management, per-element mix selection, and tilt-up panel availability rules.
+6. **Summary, integration, and release:** connect the interface and calculation engines, implement the project summary and element breakdown, run the full validation and responsive checks, and publish the finished app to GitHub Pages.
+
 ## Agent design review
 To-Do: after the draft is complete, run the "Read spec.md. Don't write any code..." prompt. Record here the agent's questions and suggestions and what we decided about each.
 

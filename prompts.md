@@ -143,3 +143,9 @@
 - Asked: Pull the latest GitHub changes and summarize teammate changes since the last session.
 - Changed: Pulled `main` at `a6a0c11`, then integrated a teammate update (`fced62f`) that arrived during the review. Reviewed it alongside the prior input-spec update (`c61ede5`).
 - Worked: Yes. All numeric validation cases passed, and zero quantity is outside the permitted range.
+
+## 2026-12-02 — Josh Hansen
+
+- Asked: Add a six-stage team workflow to `spec.md`, assign two stages each to Zoe Pratt, Josh Hansen, and Ty Dowdle, and summarize their prior contributions.
+- Changed: Added stage ownership, implementation scopes, and each teammate's prior project/specification contributions.
+- Worked: Yes. The documented validation cases passed, and the workflow section was committed and pushed.
