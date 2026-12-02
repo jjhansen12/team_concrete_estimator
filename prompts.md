@@ -209,3 +209,9 @@
 - Asked: “Can you build stage 3?”
 - Changed: Added concrete volume, waste-inclusive order, truck-load, and mix-priced cost calculations for slabs, footings, foundation walls, and rectangular or round columns. The UI now refreshes concrete results after settings or element changes, keeps calculations unrounded until display, and marks rebar/total costs pending until Stage 4.
 - Worked: Yes. Browser checks matched the concrete outputs and project totals for cases 1–5, rejected case 6 without changing totals, and confirmed case 7's concrete outputs remain correct with rebar disabled. Formula checks for numeric cases 1–7 passed; rebar behavior remains for Stage 4.
+
+## 2026-12-02 — Josh Hansen
+
+- Asked: “can you check the validation cases and verify that it still passes?”
+- Changed: Rechecked the shipped example, the concrete outputs for cases 1–5, case 6's invalid-quantity handling, and the concrete portion of case 7 in the browser. Independently recalculated the numeric expectations for cases 1–7. No app code changes.
+- Worked: Partially. Stage 3 concrete checks pass and case 6 is rejected correctly. The full validation suite is not yet implemented: calculated rebar outputs for modified projects, including case 7's zero rebar weight/cost, remain pending Stage 4. The example's initial rebar figures are fixture data, not dynamically calculated.
