@@ -197,3 +197,9 @@
 - Asked: Confirm that all validation cases were checked; run any that were missing, then commit and push.
 - Changed: Re-ran the formula checks for cases 1–5 and 7 and browser-tested case 6. No app code changes were needed; documented this verification and the current calculation-stage limitation.
 - Worked: Yes. The formula cases matched the specification, and the app rejected case 6 without saving the invalid element or changing the existing total. Cases 1–5 and 7 are formula-checked rather than dynamically calculated by the app; the calculation engines are still pending later stages.
+
+## 2026-12-02 — Josh Hansen
+
+- Asked: “pull the most recent changes from my teammates and give me a summary of what they changed”
+- Changed: Fast-forwarded `main` from `ed47329` to `4e19b07`, bringing in seven commits from Zoe Pratt. They implement the responsive Stage 1 project screen and case 4 example, refine the project-summary hierarchy, and add Stage 2 project settings plus add/edit/remove forms and field-level validation for slabs, footings, foundation walls, and rectangular or round columns. The calculation engines are still pending; the current UI marks results pending after edits.
+- Worked: Yes. The pull succeeded, and the spec's numeric validation cases 1–7 passed. No app calculation behavior was claimed as complete.
