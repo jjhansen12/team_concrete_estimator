@@ -191,3 +191,9 @@
 - Asked: Build Stage 2 of the app.
 - Changed: Added editable project settings and accessible add/edit/remove forms for slabs, spread footings, foundation walls, and rectangular or round columns. Added field-level checks for settings, dimensions, quantities, rebar spacing, concrete cover, bar counts, and mix selection. Updated the interface to mark results pending after edits rather than showing stale fixture calculations.
 - Worked: Yes. Browser checks covered valid and invalid settings, all element types, add/edit/remove, rebar-off behavior, invalid quantity and cover-aware layouts, and mobile/desktop overflow. Validation case 4 displayed the documented totals, case 6 was rejected without changing totals, and the formula-based numeric checks for cases 1–5 and 7 passed. No calculation engine was added; recalculation remains in later stages.
+
+## 2026-12-02 — zoepratt04
+
+- Asked: Confirm that all validation cases were checked; run any that were missing, then commit and push.
+- Changed: Re-ran the formula checks for cases 1–5 and 7 and browser-tested case 6. No app code changes were needed; documented this verification and the current calculation-stage limitation.
+- Worked: Yes. The formula cases matched the specification, and the app rejected case 6 without saving the invalid element or changing the existing total. Cases 1–5 and 7 are formula-checked rather than dynamically calculated by the app; the calculation engines are still pending later stages.
