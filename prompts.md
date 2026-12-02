@@ -227,3 +227,9 @@
 - Asked: “push and commit these changes.”
 - Changed: Confirmed Stage 4 is already committed and pushed as `539e342`; no app source changes were needed. Recorded this confirmation.
 - Worked: Yes. `main` was already synchronized with `origin/main`.
+
+## 2026-12-02 — Ty Dowdle
+
+- Asked: Build only Stage 5 from `spec.md`.
+- Changed: Added editable concrete mix catalog management and validation, building-type selection with suggested element ordering, per-element mix pricing labels and recalculation, and tilt-up panel inputs/calculations restricted to concrete tilt-up warehouses.
+- Worked: Yes. Browser checks verified building-type suggestions and panel eligibility, mix-specific costs, catalog validation, and panel dimensions/rebar. All seven documented validation cases matched their expected outputs.

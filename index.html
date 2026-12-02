@@ -370,6 +370,67 @@
       overflow-wrap: anywhere;
     }
 
+    .mix-catalog-fieldset {
+      min-width: 0;
+      margin: 18px 0 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .mix-catalog-fieldset > legend {
+      padding: 0 6px;
+      font-weight: 750;
+    }
+
+    .mix-catalog-note {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .mix-catalog-editor {
+      display: grid;
+      gap: 12px;
+    }
+
+    .mix-catalog-row {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+
+    .mix-catalog-row > legend {
+      max-width: 100%;
+      padding: 0 5px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .mix-row-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mix-property-options {
+      display: flex;
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .mix-property-options .checkbox-row {
+      min-height: 42px;
+    }
+
+    .mix-catalog-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
     .form-field {
       min-width: 0;
     }
@@ -685,6 +746,14 @@
         gap: 14px 12px;
       }
 
+      .mix-row-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .mix-row-fields .form-field:first-child {
+        grid-column: 1 / -1;
+      }
+
       .settings-actions {
         align-items: stretch;
         flex-direction: column;
@@ -785,9 +854,14 @@
         </div>
         <form id="project-settings-form" novalidate>
           <div class="settings-grid">
-            <div class="definition-item">
-              <span class="definition-label">Building type</span>
-              <strong id="building-type-value" class="settings-value">Residential home</strong>
+            <div class="form-field">
+              <label for="setting-building-type">Building type</label>
+              <select id="setting-building-type" name="buildingType" required aria-describedby="setting-error-buildingType">
+                <option>Residential home</option>
+                <option>Commercial building</option>
+                <option>Concrete tilt-up warehouse</option>
+              </select>
+              <span id="setting-error-buildingType" class="field-error" aria-live="polite"></span>
             </div>
             <div class="form-field">
               <label for="setting-waste">Waste factor (%)</label>
@@ -810,6 +884,17 @@
               <span id="setting-error-concreteCoverIn" class="field-error" aria-live="polite"></span>
             </div>
           </div>
+          <fieldset class="mix-catalog-fieldset" aria-describedby="mix-catalog-help">
+            <legend>Concrete mix catalog</legend>
+            <p id="mix-catalog-help" class="mix-catalog-note">
+              Set the available mixes and their estimated price per cubic yard. At least one mix must remain.
+            </p>
+            <div id="mix-catalog-editor" class="mix-catalog-editor"></div>
+            <p id="setting-error-mixCatalog" class="field-error" role="status" aria-live="polite"></p>
+            <div class="mix-catalog-actions">
+              <button id="add-mix-button" class="secondary-action" type="button">Add concrete mix</button>
+            </div>
+          </fieldset>
           <div class="settings-actions">
             <p id="settings-feedback" class="settings-feedback" role="status" aria-live="polite"></p>
             <button class="secondary-action" type="submit">Save settings</button>
@@ -946,8 +1031,8 @@
           { id: "standard-3000", name: "Standard 3,000 psi", strengthPsi: 3000, lightweight: false, airEntrained: false, pricePerCuYd: 145 },
           { id: "standard-4000", name: "Standard 4,000 psi", strengthPsi: 4000, lightweight: false, airEntrained: false, pricePerCuYd: 150 },
           { id: "standard-5000", name: "Standard 5,000 psi", strengthPsi: 5000, lightweight: false, airEntrained: false, pricePerCuYd: 170 },
-          { id: "lightweight", name: "Lightweight", strengthPsi: null, lightweight: true, airEntrained: false, pricePerCuYd: 200 },
-          { id: "air-entrained", name: "Air-entrained", strengthPsi: null, lightweight: false, airEntrained: true, pricePerCuYd: 160 }
+          { id: "lightweight", name: "Lightweight", strengthPsi: 4000, lightweight: true, airEntrained: false, pricePerCuYd: 200 },
+          { id: "air-entrained", name: "Air-entrained", strengthPsi: 4000, lightweight: false, airEntrained: true, pricePerCuYd: 160 }
         ],
         elements: [
           {
@@ -1010,9 +1095,16 @@
       slab: "Slab",
       "spread-footing": "Spread footing",
       "foundation-wall": "Foundation wall",
+      "tilt-up-wall-panel": "Tilt-up wall panel",
       column: "Column"
     };
     const elementTypes = Object.keys(elementTypeLabels);
+    const buildingTypes = ["Residential home", "Commercial building", "Concrete tilt-up warehouse"];
+    const suggestedElementTypesByBuildingType = {
+      "Residential home": ["slab", "spread-footing", "foundation-wall"],
+      "Commercial building": ["slab", "spread-footing", "foundation-wall", "column"],
+      "Concrete tilt-up warehouse": ["slab", "spread-footing", "tilt-up-wall-panel", "column"]
+    };
     const mixById = new Map(project.mixCatalog.map((mix) => [mix.id, mix]));
     const rebarUnitWeightsLbPerFt = new Map([
       [3, 0.376],
@@ -1027,6 +1119,29 @@
     let editingElementId = null;
     let elementDraft = {};
 
+    function getElementTypesForBuilding(buildingType = project.buildingType, includeType = null) {
+      const available = elementTypes.filter((type) =>
+        type !== "tilt-up-wall-panel" || buildingType === "Concrete tilt-up warehouse"
+      );
+      if (includeType && elementTypeLabels[includeType] && !available.includes(includeType)) {
+        available.push(includeType);
+      }
+      const suggested = suggestedElementTypesByBuildingType[buildingType] || [];
+      return [
+        ...suggested.filter((type) => available.includes(type)),
+        ...available.filter((type) => !suggested.includes(type))
+      ];
+    }
+
+    function isWallElementType(type) {
+      return type === "foundation-wall" || type === "tilt-up-wall-panel";
+    }
+
+    function refreshMixIndex() {
+      mixById.clear();
+      for (const mix of project.mixCatalog) mixById.set(mix.id, mix);
+    }
+
     function formatNumber(value, maximumFractionDigits = 2, minimumFractionDigits = 0) {
       return new Intl.NumberFormat("en-US", { maximumFractionDigits, minimumFractionDigits }).format(value);
     }
@@ -1040,13 +1155,23 @@
       }).format(value);
     }
 
+    function getMixLabel(mix, includePrice = false) {
+      const properties = [
+        mix.lightweight ? "lightweight" : "",
+        mix.airEntrained ? "air-entrained" : ""
+      ].filter(Boolean);
+      const details = [`${formatNumber(mix.strengthPsi, 0)} psi`, ...properties];
+      if (includePrice) details.push(`${formatCurrency(mix.pricePerCuYd)}/cu yd`);
+      return `${mix.name} · ${details.join(" · ")}`;
+    }
+
     function calculateConcreteForElement(element) {
       const dimensions = element.dimensions;
       let volumeCuFt;
       if (element.type === "slab" || element.type === "spread-footing") {
         const thicknessIn = element.type === "slab" ? dimensions.thicknessIn : dimensions.depthIn;
         volumeCuFt = dimensions.lengthFt * dimensions.widthFt * (thicknessIn / 12);
-      } else if (element.type === "foundation-wall") {
+      } else if (isWallElementType(element.type)) {
         volumeCuFt = dimensions.lengthFt * dimensions.heightFt * (dimensions.thicknessIn / 12);
       } else if (element.type === "column" && dimensions.shape === "round") {
         volumeCuFt = Math.PI * (dimensions.diameterIn / 24) ** 2 * dimensions.heightFt;
@@ -1087,7 +1212,7 @@
       if (element.type === "slab" || element.type === "spread-footing") {
         return [dimensions.lengthFt * 12, dimensions.widthFt * 12];
       }
-      if (element.type === "foundation-wall") {
+      if (isWallElementType(element.type)) {
         return [dimensions.lengthFt * 12, dimensions.heightFt * 12];
       }
       if (element.type === "column") return [dimensions.heightFt * 12];
@@ -1127,7 +1252,7 @@
         const lengthIn = dimensions.lengthFt * 12 - 2 * coverIn;
         const widthIn = dimensions.widthFt * 12 - 2 * coverIn;
         barLengthFt = (alongLength.count * lengthIn + alongWidth.count * widthIn) / 12;
-      } else if (element.type === "foundation-wall") {
+      } else if (isWallElementType(element.type)) {
         const vertical = calculateBarLayout(dimensions.lengthFt * 12, element.rebar.verticalSpacingIn, coverIn);
         const horizontal = calculateBarLayout(dimensions.heightFt * 12, element.rebar.horizontalSpacingIn, coverIn);
         const verticalLengthFt = dimensions.heightFt - 2 * coverIn / 12;
@@ -1194,7 +1319,7 @@
       if (element.type === "spread-footing") {
         return `${formatNumber(dimensions.lengthFt)} ft × ${formatNumber(dimensions.widthFt)} ft × ${formatNumber(dimensions.depthIn)} in`;
       }
-      if (element.type === "foundation-wall") {
+      if (isWallElementType(element.type)) {
         return `${formatNumber(dimensions.lengthFt)} ft × ${formatNumber(dimensions.heightFt)} ft × ${formatNumber(dimensions.thicknessIn)} in`;
       }
       if (dimensions.shape === "round") {
@@ -1206,7 +1331,7 @@
     function getRebarLabel(element) {
       if (!element.rebar.enabled) return "Not included";
       const bar = `#${element.rebar.barSize}`;
-      if (element.type === "foundation-wall") {
+      if (isWallElementType(element.type)) {
         return `${bar}; up to ${formatNumber(element.rebar.verticalSpacingIn, 0)} in o.c. vertical and ${formatNumber(element.rebar.horizontalSpacingIn, 0)} in o.c. horizontal; ${element.rebar.layers} ${element.rebar.layers === 1 ? "layer" : "layers"}`;
       }
       if (element.type === "column") {
@@ -1242,11 +1367,11 @@
 
       const details = createNode("dl", "element-details");
       addDefinitionItem(details, "Dimensions", getDimensionsLabel(element));
-      addDefinitionItem(details, "Concrete mix", mixById.get(element.mixId).name);
+      addDefinitionItem(details, "Concrete mix", getMixLabel(mixById.get(element.mixId), true));
       addDefinitionItem(details, "Rebar", getRebarLabel(element));
 
       const results = createNode("div", "element-results");
-      if (element.type === "foundation-wall" && element.rebar.enabled) {
+      if (isWallElementType(element.type) && element.rebar.enabled) {
         addDefinitionItem(
           details,
           "Rebar layout",
@@ -1275,7 +1400,7 @@
       document.getElementById("project-title").textContent = project.name;
       document.getElementById("project-description").textContent =
         `${project.buildingType} · Calculations update as you edit`;
-      document.getElementById("building-type-value").textContent = project.buildingType;
+      document.getElementById("setting-building-type").value = project.buildingType;
       document.getElementById("element-count").textContent =
         `${elements.length} ${elements.length === 1 ? "element" : "elements"}`;
 
@@ -1362,16 +1487,118 @@
       if (selectedValue !== undefined) select.value = String(selectedValue);
     }
 
+    function renderMixCatalogEditor(mixes = project.mixCatalog) {
+      const editor = document.getElementById("mix-catalog-editor");
+      editor.replaceChildren();
+      mixes.forEach((mix, index) => {
+        const row = createNode("fieldset", "mix-catalog-row");
+        row.dataset.mixId = mix.id;
+        const legend = createNode("legend", "", `Mix ${index + 1}: ${mix.name}`);
+        const removeButton = createNode("button", "card-action", "Remove");
+        removeButton.type = "button";
+        removeButton.dataset.action = "remove-mix";
+        removeButton.setAttribute("aria-label", `Remove concrete mix ${mix.name}`);
+        legend.append(" ", removeButton);
+        row.append(legend);
+
+        const fields = createNode("div", "mix-row-fields");
+        const addMixField = (labelText, fieldName, value, type, options = {}) => {
+          const wrapper = createNode("div", "form-field");
+          const inputName = `mix${fieldName[0].toUpperCase()}${fieldName.slice(1)}-${mix.id}`;
+          const inputId = `mix-${fieldName}-${mix.id}`;
+          const label = createNode("label", "", labelText);
+          label.htmlFor = inputId;
+          let control;
+          if (options.choices) {
+            control = document.createElement("select");
+            for (const [choiceValue, choiceLabel] of options.choices) {
+              const option = createNode("option", "", choiceLabel);
+              option.value = choiceValue;
+              control.append(option);
+            }
+          } else {
+            control = document.createElement("input");
+            control.type = type;
+            if (type === "number") control.step = options.step || "any";
+            if (options.min !== undefined) control.min = options.min;
+            if (options.max !== undefined) control.max = options.max;
+            if (options.maxLength !== undefined) control.maxLength = options.maxLength;
+          }
+          control.id = inputId;
+          control.name = inputName;
+          control.required = true;
+          control.dataset.mixField = fieldName;
+          control.value = value;
+          const error = createNode("span", "field-error", "");
+          error.id = `setting-error-${inputName}`;
+          error.setAttribute("aria-live", "polite");
+          control.setAttribute("aria-describedby", error.id);
+          wrapper.append(label, control, error);
+          fields.append(wrapper);
+        };
+
+        addMixField("Mix name", "name", mix.name, "text", { maxLength: 40 });
+        addMixField("Strength (psi)", "strengthPsi", mix.strengthPsi, "number", {
+          choices: [["3000", "3,000 psi"], ["4000", "4,000 psi"], ["5000", "5,000 psi"]]
+        });
+        addMixField("Price ($/cu yd)", "pricePerCuYd", mix.pricePerCuYd, "number", {
+          min: "50",
+          max: "1000",
+          step: "0.01"
+        });
+
+        const properties = createNode("div", "mix-property-options");
+        for (const [fieldName, labelText] of [
+          ["lightweight", "Lightweight"],
+          ["airEntrained", "Air-entrained"]
+        ]) {
+          const inputId = `mix-${fieldName}-${mix.id}`;
+          const label = createNode("label", "checkbox-row", labelText);
+          label.htmlFor = inputId;
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.id = inputId;
+          checkbox.name = `mix${fieldName[0].toUpperCase()}${fieldName.slice(1)}-${mix.id}`;
+          checkbox.dataset.mixField = fieldName;
+          checkbox.checked = Boolean(mix[fieldName]);
+          label.prepend(checkbox);
+          properties.append(label);
+        }
+        fields.append(properties);
+        row.append(fields);
+        editor.append(row);
+      });
+    }
+
+    function readMixCatalogForm() {
+      return [...document.querySelectorAll(".mix-catalog-row")].map((row) => {
+        const field = (name) => row.querySelector(`[data-mix-field="${name}"]`);
+        return {
+          id: row.dataset.mixId,
+          name: field("name").value.trim(),
+          strengthPsi: Number(field("strengthPsi").value),
+          lightweight: field("lightweight").checked,
+          airEntrained: field("airEntrained").checked,
+          pricePerCuYd: field("pricePerCuYd").value === "" ? NaN : Number(field("pricePerCuYd").value)
+        };
+      });
+    }
+
+    function getDefaultMixId() {
+      return project.mixCatalog.find((mix) => mix.id === "standard-4000")?.id || project.mixCatalog[0]?.id || "";
+    }
+
     function renderElementForm() {
       populateSelect(
         elementForm.elements.namedItem("type"),
-        elementTypes.map((type) => [type, elementTypeLabels[type]]),
+        getElementTypesForBuilding(project.buildingType, elementDraft.type)
+          .map((type) => [type, elementTypeLabels[type]]),
         elementDraft.type
       );
       populateSelect(
         elementForm.elements.namedItem("mixId"),
-        project.mixCatalog.map((mix) => [mix.id, mix.name]),
-        elementDraft.mixId || "standard-4000"
+        project.mixCatalog.map((mix) => [mix.id, getMixLabel(mix, true)]),
+        elementDraft.mixId || getDefaultMixId()
       );
       elementForm.elements.namedItem("name").value = elementDraft.name || "";
       elementForm.elements.namedItem("quantity").value = getDraftValue("quantity", 1);
@@ -1379,6 +1606,7 @@
 
       const dimensions = document.getElementById("dimension-fields");
       dimensions.replaceChildren();
+      const isTiltUpPanel = elementDraft.type === "tilt-up-wall-panel";
       if (elementDraft.type === "slab") {
         makeElementField(dimensions, "Length (ft)", "lengthFt", getDraftValue("lengthFt", 20), { min: "0" });
         makeElementField(dimensions, "Width (ft)", "widthFt", getDraftValue("widthFt", 30), { min: "0" });
@@ -1387,10 +1615,28 @@
         makeElementField(dimensions, "Length (ft)", "lengthFt", getDraftValue("lengthFt", 3), { min: "0" });
         makeElementField(dimensions, "Width (ft)", "widthFt", getDraftValue("widthFt", 3), { min: "0" });
         makeElementField(dimensions, "Depth (in)", "depthIn", getDraftValue("depthIn", 12), { min: "0" });
-      } else if (elementDraft.type === "foundation-wall") {
-        makeElementField(dimensions, "Length (ft)", "lengthFt", getDraftValue("lengthFt", 40), { min: "0" });
-        makeElementField(dimensions, "Height (ft)", "heightFt", getDraftValue("heightFt", 10), { min: "0" });
-        makeElementField(dimensions, "Thickness (in)", "thicknessIn", getDraftValue("thicknessIn", 12), { min: "0" });
+      } else if (isWallElementType(elementDraft.type)) {
+        makeElementField(
+          dimensions,
+          "Length (ft)",
+          "lengthFt",
+          getDraftValue("lengthFt", elementDraft.type === "tilt-up-wall-panel" ? 20 : 40),
+          isTiltUpPanel ? { min: "4", max: "60" } : { min: "0" }
+        );
+        makeElementField(
+          dimensions,
+          "Height (ft)",
+          "heightFt",
+          getDraftValue("heightFt", elementDraft.type === "tilt-up-wall-panel" ? 20 : 10),
+          isTiltUpPanel ? { min: "8", max: "40" } : { min: "0" }
+        );
+        makeElementField(
+          dimensions,
+          "Thickness (in)",
+          "thicknessIn",
+          getDraftValue("thicknessIn", elementDraft.type === "tilt-up-wall-panel" ? 6 : 12),
+          isTiltUpPanel ? { min: "4", max: "12" } : { min: "0" }
+        );
       } else {
         makeElementField(dimensions, "Column shape", "shape", elementDraft.shape || "rectangular", {
           choices: [["rectangular", "Rectangular"], ["round", "Round"]]
@@ -1417,7 +1663,7 @@
         getDraftValue("barSize", 4),
         { choices: [3, 4, 5, 6, 7, 8].map((size) => [String(size), `#${size}`]) }
       );
-      if (elementDraft.type === "foundation-wall") {
+      if (isWallElementType(elementDraft.type)) {
         makeElementField(
           rebarFields,
           "Vertical spacing (in o.c.)",
@@ -1478,12 +1724,12 @@
       if (type === "spread-footing") {
         return { type, lengthFt: 3, widthFt: 3, depthIn: 12, barSize: 4, spacingIn: 12 };
       }
-      if (type === "foundation-wall") {
+      if (isWallElementType(type)) {
         return {
           type,
-          lengthFt: 40,
-          heightFt: 10,
-          thicknessIn: 12,
+          lengthFt: type === "tilt-up-wall-panel" ? 20 : 40,
+          heightFt: type === "tilt-up-wall-panel" ? 20 : 10,
+          thicknessIn: type === "tilt-up-wall-panel" ? 6 : 12,
           barSize: 4,
           verticalSpacingIn: 16,
           horizontalSpacingIn: 16,
@@ -1504,9 +1750,63 @@
       return { type: "slab", lengthFt: 20, widthFt: 30, thicknessIn: 4, barSize: 4, spacingIn: 12 };
     }
 
+    function setMixCatalogError(message) {
+      document.getElementById("setting-error-mixCatalog").textContent = message;
+    }
+
+    function validateMixCatalog(form, mixes) {
+      let firstInvalid = null;
+      const invalidate = (name, message) => {
+        setFieldError(form, name, message, "setting");
+        firstInvalid = firstInvalid || form.elements.namedItem(name);
+      };
+      if (mixes.length === 0) {
+        setMixCatalogError("Keep at least one concrete mix in the catalog.");
+        return document.getElementById("add-mix-button");
+      }
+
+      const names = new Set();
+      const ids = new Set();
+      for (const mix of mixes) {
+        const nameField = `mixName-${mix.id}`;
+        const strengthField = `mixStrengthPsi-${mix.id}`;
+        const priceField = `mixPricePerCuYd-${mix.id}`;
+        if (!mix.id || ids.has(mix.id)) {
+          setMixCatalogError("Each concrete mix must have a unique catalog entry.");
+          firstInvalid = firstInvalid || document.getElementById("add-mix-button");
+        }
+        ids.add(mix.id);
+
+        if (!mix.name) {
+          invalidate(nameField, "Enter a mix name.");
+        } else if (mix.name.length > 40) {
+          invalidate(nameField, "Use a mix name of 40 characters or fewer.");
+        } else {
+          const normalizedName = mix.name.toLocaleLowerCase();
+          if (names.has(normalizedName)) invalidate(nameField, "Mix names must be unique.");
+          names.add(normalizedName);
+        }
+        if (![3000, 4000, 5000].includes(mix.strengthPsi)) {
+          invalidate(strengthField, "Choose a strength from 3,000, 4,000, or 5,000 psi.");
+        }
+        if (!Number.isFinite(mix.pricePerCuYd) || mix.pricePerCuYd < 50 || mix.pricePerCuYd > 1000) {
+          invalidate(priceField, "Enter a mix price from $50 to $1,000 per cu yd.");
+        }
+      }
+
+      const unlistedMixUser = project.elements.find((element) => !ids.has(element.mixId));
+      if (unlistedMixUser) {
+        setMixCatalogError(`Change or remove the mix used by "${unlistedMixUser.name}" before removing it from the catalog.`);
+        firstInvalid = firstInvalid || document.getElementById("add-mix-button");
+      }
+      return firstInvalid;
+    }
+
     function validateProjectSettings() {
       const form = document.getElementById("project-settings-form");
       clearFormErrors(form, "settings");
+      const buildingType = form.elements.namedItem("buildingType").value;
+      const mixes = readMixCatalogForm();
       const values = {
         wasteFactorPercent: form.elements.namedItem("wasteFactorPercent").value === "" ? NaN : Number(form.elements.namedItem("wasteFactorPercent").value),
         truckCapacityCuYd: form.elements.namedItem("truckCapacityCuYd").value === "" ? NaN : Number(form.elements.namedItem("truckCapacityCuYd").value),
@@ -1514,6 +1814,7 @@
         concreteCoverIn: form.elements.namedItem("concreteCoverIn").value === "" ? NaN : Number(form.elements.namedItem("concreteCoverIn").value)
       };
       const checks = [
+        ["buildingType", buildingTypes.includes(buildingType), "Choose a building type."],
         ["wasteFactorPercent", Number.isFinite(values.wasteFactorPercent) && values.wasteFactorPercent >= 0 && values.wasteFactorPercent <= 20, "Enter a waste factor from 0% to 20%."],
         ["truckCapacityCuYd", Number.isFinite(values.truckCapacityCuYd) && values.truckCapacityCuYd >= 4 && values.truckCapacityCuYd <= 12, "Enter a truck capacity from 4 to 12 cu yd."],
         ["rebarPricePerLb", Number.isFinite(values.rebarPricePerLb) && values.rebarPricePerLb >= 0, "Enter a rebar price of $0.00/lb or more."],
@@ -1525,6 +1826,15 @@
           setFieldError(form, name, message, "setting");
           firstInvalid = firstInvalid || form.elements.namedItem(name);
         }
+      }
+      const mixCatalogError = validateMixCatalog(form, mixes);
+      firstInvalid = firstInvalid || mixCatalogError;
+      if (
+        buildingType !== "Concrete tilt-up warehouse" &&
+        project.elements.some((element) => element.type === "tilt-up-wall-panel")
+      ) {
+        setFieldError(form, "buildingType", "Remove tilt-up wall panels before changing to another building type.", "setting");
+        firstInvalid = firstInvalid || form.elements.namedItem("buildingType");
       }
       if (firstInvalid) {
         firstInvalid.focus();
@@ -1540,7 +1850,11 @@
         form.elements.namedItem("concreteCoverIn").focus();
         return false;
       }
+      project.buildingType = buildingType;
       project.settings = values;
+      project.mixCatalog = mixes;
+      refreshMixIndex();
+      renderMixCatalogEditor();
       renderProject();
       document.getElementById("settings-feedback").textContent = "Settings saved. Calculations updated.";
       return true;
@@ -1561,7 +1875,11 @@
       };
 
       if (!values.name || !values.name.trim()) error("name", "Enter an element name.");
-      if (!elementTypes.includes(values.type)) error("type", "Choose an element type.");
+      if (!getElementTypesForBuilding().includes(values.type)) {
+        error("type", project.buildingType === "Concrete tilt-up warehouse"
+          ? "Choose an available element type."
+          : "Tilt-up wall panels are available only for concrete tilt-up warehouses.");
+      }
       if (!mixById.has(values.mixId)) error("mixId", "Choose a concrete mix.");
 
       const quantity = number("quantity");
@@ -1573,13 +1891,24 @@
         ? ["lengthFt", "widthFt", "thicknessIn"]
         : values.type === "spread-footing"
           ? ["lengthFt", "widthFt", "depthIn"]
-          : values.type === "foundation-wall"
+          : isWallElementType(values.type)
             ? ["lengthFt", "heightFt", "thicknessIn"]
             : values.type === "column"
               ? [values.shape === "round" ? "diameterIn" : "widthIn", ...(values.shape === "round" ? [] : ["depthIn"]), "heightFt"]
               : [];
+      const tiltUpDimensionRanges = {
+        lengthFt: { min: 4, max: 60, unit: "ft" },
+        heightFt: { min: 8, max: 40, unit: "ft" },
+        thicknessIn: { min: 4, max: 12, unit: "in" }
+      };
       for (const name of dimensionNames) {
-        if (!(number(name) > 0)) error(name, "Enter a dimension greater than 0.");
+        const value = number(name);
+        const range = values.type === "tilt-up-wall-panel" ? tiltUpDimensionRanges[name] : null;
+        if (range && (!Number.isFinite(value) || value < range.min || value > range.max)) {
+          error(name, `Enter a value from ${range.min} to ${range.max} ${range.unit}.`);
+        } else if (!(value > 0)) {
+          error(name, "Enter a dimension greater than 0.");
+        }
       }
       if (values.type === "column" && !["rectangular", "round"].includes(values.shape)) {
         error("shape", "Choose rectangular or round.");
@@ -1590,7 +1919,7 @@
         if (!Number.isInteger(barSize) || barSize < 3 || barSize > 8) {
           error("barSize", "Choose a bar size from #3 to #8.");
         }
-        const positiveFields = values.type === "foundation-wall"
+        const positiveFields = isWallElementType(values.type)
           ? ["verticalSpacingIn", "horizontalSpacingIn"]
           : values.type === "column"
             ? ["verticalBars"]
@@ -1601,14 +1930,14 @@
             error(name, name === "verticalBars" ? "Enter a positive whole number of vertical bars." : "Enter a spacing greater than 0 in.");
           }
         }
-        if (values.type === "foundation-wall" && !["1", "2"].includes(values.layers)) {
+        if (isWallElementType(values.type) && !["1", "2"].includes(values.layers)) {
           error("layers", "Choose 1 or 2 rebar layers.");
         }
 
         const cover = project.settings.concreteCoverIn;
         const layoutSpans = values.type === "slab" || values.type === "spread-footing"
           ? [["lengthFt", number("lengthFt") * 12], ["widthFt", number("widthFt") * 12]]
-          : values.type === "foundation-wall"
+          : isWallElementType(values.type)
             ? [["lengthFt", number("lengthFt") * 12], ["heightFt", number("heightFt") * 12]]
             : [["heightFt", number("heightFt") * 12]];
         for (const [name, spanIn] of layoutSpans) {
@@ -1633,7 +1962,7 @@
         dimensions = { lengthFt: Number(values.lengthFt), widthFt: Number(values.widthFt), thicknessIn: Number(values.thicknessIn) };
       } else if (type === "spread-footing") {
         dimensions = { lengthFt: Number(values.lengthFt), widthFt: Number(values.widthFt), depthIn: Number(values.depthIn) };
-      } else if (type === "foundation-wall") {
+      } else if (isWallElementType(type)) {
         dimensions = { lengthFt: Number(values.lengthFt), heightFt: Number(values.heightFt), thicknessIn: Number(values.thicknessIn) };
       } else if (values.shape === "round") {
         dimensions = { shape: "round", diameterIn: Number(values.diameterIn), heightFt: Number(values.heightFt) };
@@ -1644,7 +1973,7 @@
       let rebar = { enabled };
       if (enabled) {
         rebar = { enabled, barSize: Number(values.barSize) };
-        if (type === "foundation-wall") {
+        if (isWallElementType(type)) {
           rebar.verticalSpacingIn = Number(values.verticalSpacingIn);
           rebar.horizontalSpacingIn = Number(values.horizontalSpacingIn);
           rebar.layers = Number(values.layers);
@@ -1655,7 +1984,13 @@
           rebar.layout = "each-way";
         }
       }
-      const quantityUnit = type === "spread-footing" ? "footing" : type === "foundation-wall" ? "wall" : type;
+      const quantityUnit = type === "spread-footing"
+        ? "footing"
+        : type === "foundation-wall"
+          ? "wall"
+          : type === "tilt-up-wall-panel"
+            ? "panel"
+            : type;
       const existing = editingElementId ? project.elements.find((element) => element.id === editingElementId) : null;
       return {
         id: editingElementId || `element-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
@@ -1686,7 +2021,7 @@
         elementDraft = {
           name: "",
           quantity: 1,
-          mixId: "standard-4000",
+          mixId: getDefaultMixId(),
           rebarEnabled: true,
           ...getElementTypeDefaults("slab")
         };
@@ -1705,8 +2040,60 @@
 
     document.getElementById("project-settings-form").addEventListener("input", (event) => {
       const input = event.target;
-      if (input.name) setFieldError(event.currentTarget, input.name, "", "setting");
+      if (input.name && document.getElementById(`setting-error-${input.name}`)) {
+        setFieldError(event.currentTarget, input.name, "", "setting");
+      }
+      setMixCatalogError("");
       document.getElementById("settings-feedback").textContent = "";
+    });
+
+    document.getElementById("project-settings-form").addEventListener("change", (event) => {
+      const input = event.target;
+      if (input.name && document.getElementById(`setting-error-${input.name}`)) {
+        setFieldError(event.currentTarget, input.name, "", "setting");
+      }
+      setMixCatalogError("");
+      document.getElementById("settings-feedback").textContent = "";
+    });
+
+    document.getElementById("add-mix-button").addEventListener("click", () => {
+      const mixes = readMixCatalogForm();
+      const names = new Set(mixes.map((mix) => mix.name.toLocaleLowerCase()));
+      let suffix = 1;
+      while (names.has(`custom mix ${suffix}`)) suffix += 1;
+      const id = `custom-${Date.now()}-${suffix}`;
+      mixes.push({
+        id,
+        name: `Custom mix ${suffix}`,
+        strengthPsi: 4000,
+        lightweight: false,
+        airEntrained: false,
+        pricePerCuYd: 150
+      });
+      renderMixCatalogEditor(mixes);
+      setMixCatalogError("");
+      document.getElementById(`mix-name-${id}`).focus();
+    });
+
+    document.getElementById("mix-catalog-editor").addEventListener("click", (event) => {
+      const button = event.target.closest('button[data-action="remove-mix"]');
+      if (!button) return;
+      const row = button.closest(".mix-catalog-row");
+      const mixId = row.dataset.mixId;
+      const assignedElement = project.elements.find((element) => element.mixId === mixId);
+      if (assignedElement) {
+        setMixCatalogError(`"${assignedElement.name}" uses this mix. Assign that element another mix before removing it.`);
+        button.focus();
+        return;
+      }
+      const mixes = readMixCatalogForm();
+      if (mixes.length <= 1) {
+        setMixCatalogError("Keep at least one concrete mix in the catalog.");
+        button.focus();
+        return;
+      }
+      renderMixCatalogEditor(mixes.filter((mix) => mix.id !== mixId));
+      setMixCatalogError("");
     });
 
     document.getElementById("add-element-button").addEventListener("click", () => openElementDialog(null));
@@ -1771,6 +2158,7 @@
       }
     });
 
+    renderMixCatalogEditor();
     renderProject();
   </script>
 </body>
