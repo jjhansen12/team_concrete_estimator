@@ -244,4 +244,4 @@
 
 - Asked: “Start building stage 6 from the spec.md. Only build this stage.”
 - Changed: Confirmed the existing app already has the integrated summary, element breakdown, and calculation behavior. Rechecked validation cases 1–7, responsive widths, keyboard focus, and visible field errors. Added the Pages deployment workflow and usage README.
-- Worked: Partially. GitHub Pages is not enabled for the repository, and the Actions token cannot create the Pages site. The initial deployment failed; a repository administrator must set Settings → Pages → Build and deployment → Source to GitHub Actions before the app can be published.
+- Worked: In progress. The initial deployment failed because Pages was not enabled. The user confirmed the Pages setting is now enabled; a fresh deployment is required to verify publication.
