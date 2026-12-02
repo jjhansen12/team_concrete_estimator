@@ -233,3 +233,9 @@
 - Asked: Build only Stage 5 from `spec.md`.
 - Changed: Added editable concrete mix catalog management and validation, building-type selection with suggested element ordering, per-element mix pricing labels and recalculation, and tilt-up panel inputs/calculations restricted to concrete tilt-up warehouses.
 - Worked: Yes. Browser checks verified building-type suggestions and panel eligibility, mix-specific costs, catalog validation, and panel dimensions/rebar. All seven documented validation cases matched their expected outputs.
+
+## 2026-12-02 — Ty Dowdle
+
+- Asked: “Check the code against the validation cases and verify that it works.”
+- Changed: Re-ran all seven validation cases in the browser. No app code changes.
+- Worked: Yes. Cases 1–5 matched their specified outputs, case 6 rejected zero quantity without saving or changing totals, and case 7 produced 7.41 cu yd calculated volume, 7.78 cu yd to order, 0.00 lb rebar, and $1,166.67 total material cost. Case 5 was checked as a standalone project; adding it to the example project can yield a 0.01 lb difference when subtracting already-rounded summaries because totals use full-precision values.
