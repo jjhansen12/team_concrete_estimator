@@ -83,3 +83,45 @@
 - Asked: Review the Agent design review and Out of scope sections for necessary changes; do not build anything.
 - Changed: Reviewed both sections in context. The design-review item is an open process task; the exclusions are clear and consistent with the stated takeoff scope. No app or specification changes.
 - Worked: Yes. All four current specification calculation cases passed; no app or specification changes were made.
+
+## 2026-12-02 — Ty Dowdle
+
+- Asked: Review only the Inputs section, ask about unclear or missing inputs, and suggest ranges, defaults, and controls without building the app.
+- Changed: Reviewed the existing input definitions and recommended ranges, defaults, and controls; no app features were built.
+- Worked: Yes. Input gaps and suggested controls were discussed.
+
+## 2026-12-02 — Ty Dowdle
+
+- Asked: Add concrete mix choices that affect cost and identify other mix effects.
+- Changed: Added a project mix catalog with strength, lightweight and air-entrained properties, editable per-mix prices, and a mix selector for each element. Updated dependent cost and wall-panel calculation wording to match the new inputs.
+- Worked: Yes. The spec now captures mix-dependent cost; other mix properties are descriptive and not part of calculations.
+
+## 2026-12-02 — Ty Dowdle
+
+- Asked: Clarify whether the existing Wall input meant a foundation wall.
+- Changed: Confirmed that the existing input was generic and not explicitly a foundation wall.
+- Worked: Yes. Clarified the existing spec meaning.
+
+## 2026-12-02 — Ty Dowdle
+
+- Asked: Rename Wall to Foundation wall.
+- Changed: Updated the element type and input heading, and aligned the related validation case label.
+- Worked: Yes. The specification consistently identifies foundation walls.
+
+## 2026-12-02 — Ty Dowdle
+
+- Asked: Add a building-type dropdown that can guide following input options.
+- Changed: Added Residential home, Commercial building, and Concrete tilt-up warehouse, with suggested element types; added Tilt-up wall panel inputs.
+- Worked: Yes. The building type provides suggestions without changing calculations or hiding general element choices.
+
+## 2026-12-02 — Ty Dowdle
+
+- Asked: Make Tilt-up wall panel available only for Concrete tilt-up warehouse.
+- Changed: Made Tilt-up wall panel conditional on that building type.
+- Worked: Yes. The input type list now states the restriction.
+
+## 2026-12-02 — Ty Dowdle
+
+- Asked: Commit and push these specification changes.
+- Changed: Pulled the latest `main`, aligned the mix pricing and tilt-up panel calculation descriptions, reran the four documented validation cases, and committed and pushed the spec and prompt log.
+- Worked: Yes. All four validation cases passed and the commit was pushed to `origin/main`.

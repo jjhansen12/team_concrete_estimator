@@ -26,16 +26,29 @@ PourPlan lets an estimator or small contractor build a project out of several co
 ## Inputs
 
 ### Project settings
+- Building type: dropdown (Residential home, Commercial building, Concrete tilt-up warehouse), default Residential home
+  - Show suggested element types and starting defaults based on this selection.
+  - Tilt-up wall panel is available only when Concrete tilt-up warehouse is selected.
+  - Residential home: suggest slab, spread footing, and foundation wall.
+  - Commercial building: suggest slab, spread footing, foundation wall, and column.
+  - Concrete tilt-up warehouse: suggest slab, spread footing, tilt-up wall panel, and column.
 - Waste factor (%): number box, 0 to 20, default 5
 - Truck capacity (cu yd): number box, 4 to 12, default 10
-- Concrete price ($/cu yd): number box, default 150
+- Concrete mix catalog: each named mix has:
+  - Name: text box, 1 to 40 characters
+  - Strength: dropdown, 3,000, 4,000, or 5,000 psi; default 4,000 psi
+  - Lightweight: on/off toggle; default off
+  - Air-entrained: on/off toggle; default off
+  - Price ($/cu yd): number box, $50 to $1,000; planning defaults: $145 for standard 3,000 psi, $150 for standard 4,000 psi, $170 for standard 5,000 psi, $200 for lightweight, and $160 for air-entrained
+  - Initial catalog entries are Standard 3,000 psi, Standard 4,000 psi, Standard 5,000 psi, Lightweight, and Air-entrained. These are editable estimates; confirm local prices with a ready-mix supplier.
 - Rebar price ($/lb): number box, default 0.85
 - Concrete cover (in): number box, 1 to 4, default 3
 
 ### Element (all types)
 - Name: text box (e.g., "Garage slab")
-- Type: dropdown (Slab, Spread footing, Wall, Column)
+- Type: dropdown (Slab, Spread footing, Foundation wall, Column); Tilt-up wall panel is additionally available only for Concrete tilt-up warehouse. Suggested types appear first based on building type.
 - Quantity: number box, 1 to 500, default 1
+- Concrete mix: dropdown of mixes in the project catalog, default Standard 4,000 psi
 - Rebar: on/off toggle, plus bar size dropdown (#3 to #8) and spacing (in)
 
 ### Slab
@@ -46,8 +59,14 @@ PourPlan lets an estimator or small contractor build a project out of several co
 - Length (ft), width (ft), depth (in)
 - Rebar: bar size, spacing (in o.c.) each way
 
-### Wall
+### Foundation wall
 - Length (ft), height (ft), thickness (in)
+- Rebar: bar size, vertical spacing and horizontal spacing (in o.c.), layers (1 or 2)
+
+### Tilt-up wall panel
+- Length (ft): number box, 4 to 60, default 20
+- Height (ft): number box, 8 to 40, default 20
+- Thickness (in): number box, 4 to 12, default 6
 - Rebar: bar size, vertical spacing and horizontal spacing (in o.c.), layers (1 or 2)
 
 ### Column
@@ -62,7 +81,7 @@ Variables: L = length (ft), W = width (ft), H = height (ft), t = thickness or de
 
 ### Concrete
 - Slab / footing: V_cf = L × W × (t / 12)
-- Wall: V_cf = L × H × (t / 12)
+- Foundation wall / tilt-up wall panel: V_cf = L × H × (t / 12)
 - Rectangular column: V_cf = (width/12) × (depth/12) × H
 - Round column: V_cf = π × (d/24)² × H
 - Element volume (cu yd) = V_cf × q / 27
@@ -75,7 +94,7 @@ For these takeoff formulas, inset each bar by c at each end; bar length is span 
 - **Slab / footing grid:**
   - Bars parallel to L: count = ceil((W × 12 − 2c) / s) + 1, each length = L − 2c/12
   - Bars parallel to W: count = ceil((L × 12 − 2c) / s) + 1, each length = W − 2c/12
-- **Wall (per layer):**
+- **Foundation wall / tilt-up wall panel (per layer):**
   - Vertical bars: count = ceil((L × 12 − 2c) / s_v) + 1, each length = H − 2c/12
   - Horizontal bars: count = ceil((H × 12 − 2c) / s_h) + 1, each length = L − 2c/12
   - Multiply by number of layers
@@ -84,7 +103,7 @@ For these takeoff formulas, inset each bar by c at each end; bar length is span 
 - Unit weights (lb/ft): #3 = 0.376, #4 = 0.668, #5 = 1.043, #6 = 1.502, #7 = 2.044, #8 = 2.670
 
 ### Cost
-- Concrete cost = project order (cu yd) × concrete price
+- Concrete cost = sum of each element's order (cu yd) × the price of its selected mix ($/cu yd)
 - Rebar cost = total rebar weight (lb) × rebar price
 - Total = concrete cost + rebar cost
 - Use unrounded values for calculations and totals; round only displayed quantities and costs. Consequently, displayed element orders may not add exactly to the displayed project order.
@@ -102,13 +121,13 @@ For these takeoff formulas, inset each bar by c at each end; bar length is span 
 Use a clean, professional style with white cards, consistent spacing, and one construction accent color (orange or blue). Keep the Add element action obvious and the Project Summary easy to find. Use readable text, sufficient contrast, and clear field labels with units. On narrow screens, stack the element cards and put the summary below the list; on wider screens, show the list and summary side by side. On phones, avoid horizontal scrolling and make controls easy to tap. All controls must be keyboard operable with a visible focus indicator. Show validation errors as clear text near the affected fields, not by color alone, and do not calculate invalid inputs. Load the example project from Validation case 4 when the app first opens.
 
 ## Validation
-All cases use cover = 3 in, waste = 5%, truck = 10 cu yd, concrete $150/cu yd, rebar $0.85/lb.
+All cases use cover = 3 in, waste = 5%, truck = 10 cu yd, the Standard 4,000 psi mix at $150/cu yd, and rebar $0.85/lb.
 
 | # | Inputs | Expected output |
 |---|--------|-----------------|
 | 1 | Slab 20 ft × 30 ft × 4 in, #4 at 12 in each way | Volume 7.41 cu yd; order 7.78 cu yd; 1,224 ft of bar; **817.63 lb** |
 | 2 | 4 spread footings, each 3 ft × 3 ft × 12 in, #4 at 12 in each way | Volume 1.33 cu yd; order 1.40 cu yd; 80 ft of bar; **53.44 lb** |
-| 3 | Wall 40 ft long × 10 ft high × 12 in, #5 at 16 in o.c. each way, 1 layer | Volume 14.81 cu yd; order 15.56 cu yd; 650 ft of bar; **677.95 lb** |
+| 3 | Foundation wall 40 ft long × 10 ft high × 12 in, #5 at 16 in o.c. each way, 1 layer | Volume 14.81 cu yd; order 15.56 cu yd; 650 ft of bar; **677.95 lb** |
 | 4 | Project with elements 1 + 2 + 3 | Order **24.73 cu yd**; **3 trucks**; rebar **1,549.02 lb**; concrete $3,710.00; rebar $1,316.67; total **$5,026.67** |
 
 To-Do: each teammate hand-checks one case independently, then we compare. Add an edge case (e.g., quantity = 0 or blank field) and a column case.
