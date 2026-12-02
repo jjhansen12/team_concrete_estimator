@@ -203,3 +203,9 @@
 - Asked: “pull the most recent changes from my teammates and give me a summary of what they changed”
 - Changed: Fast-forwarded `main` from `ed47329` to `4e19b07`, bringing in seven commits from Zoe Pratt. They implement the responsive Stage 1 project screen and case 4 example, refine the project-summary hierarchy, and add Stage 2 project settings plus add/edit/remove forms and field-level validation for slabs, footings, foundation walls, and rectangular or round columns. The calculation engines are still pending; the current UI marks results pending after edits.
 - Worked: Yes. The pull succeeded, and the spec's numeric validation cases 1–7 passed. No app calculation behavior was claimed as complete.
+
+## 2026-12-02 — Josh Hansen
+
+- Asked: “Can you build stage 3?”
+- Changed: Added concrete volume, waste-inclusive order, truck-load, and mix-priced cost calculations for slabs, footings, foundation walls, and rectangular or round columns. The UI now refreshes concrete results after settings or element changes, keeps calculations unrounded until display, and marks rebar/total costs pending until Stage 4.
+- Worked: Yes. Browser checks matched the concrete outputs and project totals for cases 1–5, rejected case 6 without changing totals, and confirmed case 7's concrete outputs remain correct with rebar disabled. Formula checks for numeric cases 1–7 passed; rebar behavior remains for Stage 4.

@@ -1016,12 +1016,12 @@
     const mixById = new Map(project.mixCatalog.map((mix) => [mix.id, mix]));
     const elementDialog = document.getElementById("element-dialog");
     const elementForm = document.getElementById("element-form");
-    let calculationsPending = false;
+    let rebarCalculationsPending = false;
     let editingElementId = null;
     let elementDraft = {};
 
-    function formatNumber(value, maximumFractionDigits = 2) {
-      return new Intl.NumberFormat("en-US", { maximumFractionDigits }).format(value);
+    function formatNumber(value, maximumFractionDigits = 2, minimumFractionDigits = 0) {
+      return new Intl.NumberFormat("en-US", { maximumFractionDigits, minimumFractionDigits }).format(value);
     }
 
     function formatCurrency(value) {
@@ -1031,6 +1031,48 @@
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       }).format(value);
+    }
+
+    function calculateConcreteForElement(element) {
+      const dimensions = element.dimensions;
+      let volumeCuFt;
+      if (element.type === "slab" || element.type === "spread-footing") {
+        const thicknessIn = element.type === "slab" ? dimensions.thicknessIn : dimensions.depthIn;
+        volumeCuFt = dimensions.lengthFt * dimensions.widthFt * (thicknessIn / 12);
+      } else if (element.type === "foundation-wall") {
+        volumeCuFt = dimensions.lengthFt * dimensions.heightFt * (dimensions.thicknessIn / 12);
+      } else if (element.type === "column" && dimensions.shape === "round") {
+        volumeCuFt = Math.PI * (dimensions.diameterIn / 24) ** 2 * dimensions.heightFt;
+      } else if (element.type === "column" && dimensions.shape === "rectangular") {
+        volumeCuFt = (dimensions.widthIn / 12) * (dimensions.depthIn / 12) * dimensions.heightFt;
+      } else {
+        throw new Error(`Unsupported concrete element type: ${element.type}`);
+      }
+
+      const volumeCuYd = volumeCuFt * element.quantity / 27;
+      const orderCuYd = volumeCuYd * (1 + project.settings.wasteFactorPercent / 100);
+      const mix = mixById.get(element.mixId);
+      if (!mix) throw new Error(`Concrete mix not found: ${element.mixId}`);
+
+      return {
+        volumeCuYd,
+        orderCuYd,
+        concreteCost: orderCuYd * mix.pricePerCuYd
+      };
+    }
+
+    function recalculateConcrete() {
+      let concreteOrderCuYd = 0;
+      let concreteCost = 0;
+      for (const element of project.elements) {
+        const results = calculateConcreteForElement(element);
+        element.results = { ...element.results, ...results };
+        concreteOrderCuYd += results.orderCuYd;
+        concreteCost += results.concreteCost;
+      }
+      project.summary.concreteOrderCuYd = concreteOrderCuYd;
+      project.summary.truckLoads = Math.ceil(concreteOrderCuYd / project.settings.truckCapacityCuYd);
+      project.summary.concreteCost = concreteCost;
     }
 
     function createNode(tagName, className, text) {
@@ -1106,26 +1148,22 @@
       addDefinitionItem(details, "Rebar", getRebarLabel(element));
 
       const results = createNode("div", "element-results");
-      if (calculationsPending) {
-        results.append(createNode("p", "settings-feedback", "Calculations pending."));
-      } else {
-        if (element.type === "foundation-wall") {
-          addDefinitionItem(
-            details,
-            "Rebar layout",
-            `${formatNumber(element.results.verticalBars, 0)} vertical bars at ${formatNumber(element.results.actualVerticalSpacingIn)} in o.c.; ${formatNumber(element.results.horizontalBars, 0)} horizontal bars at ${formatNumber(element.results.actualHorizontalSpacingIn)} in o.c.`
-          );
-        }
-        const metrics = [
-          ["Calculated volume", `${formatNumber(element.results.volumeCuYd)} cu yd`],
-          ["Order including waste", `${formatNumber(element.results.orderCuYd)} cu yd`],
-          ["Rebar weight", `${formatNumber(element.results.rebarWeightLb)} lb`]
-        ];
-        for (const [label, value] of metrics) {
-          const metric = createNode("div", "result-item");
-          metric.append(createNode("span", "result-label", label), createNode("strong", "result-value", value));
-          results.append(metric);
-        }
+      if (element.type === "foundation-wall" && !rebarCalculationsPending) {
+        addDefinitionItem(
+          details,
+          "Rebar layout",
+          `${formatNumber(element.results.verticalBars, 0)} vertical bars at ${formatNumber(element.results.actualVerticalSpacingIn)} in o.c.; ${formatNumber(element.results.horizontalBars, 0)} horizontal bars at ${formatNumber(element.results.actualHorizontalSpacingIn)} in o.c.`
+        );
+      }
+      const metrics = [
+        ["Calculated volume", `${formatNumber(element.results.volumeCuYd, 2, 2)} cu yd`],
+        ["Order including waste", `${formatNumber(element.results.orderCuYd, 2, 2)} cu yd`],
+        ["Rebar weight", rebarCalculationsPending ? "Pending" : `${formatNumber(element.results.rebarWeightLb, 2, 2)} lb`]
+      ];
+      for (const [label, value] of metrics) {
+        const metric = createNode("div", "result-item");
+        metric.append(createNode("span", "result-label", label), createNode("strong", "result-value", value));
+        results.append(metric);
       }
 
       card.append(header, details, results);
@@ -1133,10 +1171,11 @@
     }
 
     function renderProject() {
+      recalculateConcrete();
       const { settings, elements, summary } = project;
       document.getElementById("project-title").textContent = project.name;
-      document.getElementById("project-description").textContent = calculationsPending
-        ? `${project.buildingType} · Calculations pending`
+      document.getElementById("project-description").textContent = rebarCalculationsPending
+        ? `${project.buildingType} · Concrete calculations ready; rebar pending`
         : `${project.buildingType} · Example loaded from Validation case 4`;
       document.getElementById("building-type-value").textContent = project.buildingType;
       document.getElementById("element-count").textContent =
@@ -1157,25 +1196,24 @@
         }
       }
 
-      document.getElementById("summary-capacity").textContent = `${formatNumber(settings.truckCapacityCuYd, 0)} cu yd`;
-      if (calculationsPending) {
-        document.getElementById("summary-concrete").textContent = "Pending";
-        document.getElementById("summary-trucks").textContent = "Truck loads pending";
+      document.getElementById("summary-capacity").textContent = `${formatNumber(settings.truckCapacityCuYd)} cu yd`;
+      document.getElementById("summary-concrete").textContent = `${formatNumber(summary.concreteOrderCuYd, 2, 2)} cu yd`;
+      document.getElementById("summary-trucks").textContent =
+        `${formatNumber(summary.truckLoads, 0)} ${summary.truckLoads === 1 ? "truck load" : "truck loads"}`;
+      document.getElementById("summary-concrete-cost").textContent = formatCurrency(summary.concreteCost);
+      if (rebarCalculationsPending) {
         document.getElementById("summary-rebar").textContent = "Pending";
         document.getElementById("summary-rebar-tons").textContent = "";
-        document.getElementById("summary-concrete-cost").textContent = "Pending";
         document.getElementById("summary-rebar-cost").textContent = "Pending";
         document.getElementById("summary-total-cost").textContent = "Pending";
-        document.getElementById("summary-footnote").textContent = "Calculations will be available in a later stage.";
+        document.getElementById("summary-footnote").textContent =
+          `Includes ${formatNumber(settings.wasteFactorPercent, 0)}% concrete waste. Rebar and total cost await Stage 4.`;
         return;
       }
 
-      document.getElementById("summary-concrete").textContent = `${formatNumber(summary.concreteOrderCuYd)} cu yd`;
-      document.getElementById("summary-trucks").textContent = `${formatNumber(summary.truckLoads, 0)} truck loads`;
       document.getElementById("summary-rebar").textContent = `${formatNumber(summary.totalRebarLb)} lb`;
       document.getElementById("summary-rebar-tons").textContent =
         `${formatNumber(summary.totalRebarShortTons)} short tons`;
-      document.getElementById("summary-concrete-cost").textContent = formatCurrency(summary.concreteCost);
       document.getElementById("summary-rebar-cost").textContent = formatCurrency(summary.rebarCost);
       document.getElementById("summary-total-cost").textContent = formatCurrency(summary.totalCost);
       document.getElementById("summary-footnote").textContent =
@@ -1405,9 +1443,10 @@
         return false;
       }
       project.settings = values;
-      calculationsPending = true;
+      rebarCalculationsPending = true;
       renderProject();
-      document.getElementById("settings-feedback").textContent = "Settings saved. Calculations pending.";
+      document.getElementById("settings-feedback").textContent =
+        "Settings saved. Concrete calculations updated; rebar calculations await Stage 4.";
       return true;
     }
 
@@ -1616,7 +1655,7 @@
       const index = project.elements.findIndex((item) => item.id === element.id);
       if (index === -1) project.elements.push(element);
       else project.elements[index] = element;
-      calculationsPending = true;
+      rebarCalculationsPending = true;
       elementDialog.close();
       renderProject();
     });
@@ -1633,7 +1672,7 @@
       }
       if (window.confirm(`Remove "${element.name}" from this takeoff?`)) {
         project.elements = project.elements.filter((item) => item.id !== element.id);
-        calculationsPending = true;
+        rebarCalculationsPending = true;
         renderProject();
       }
     });
