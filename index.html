@@ -330,58 +330,46 @@
       font-size: 1.2rem;
     }
 
-    .summary-overline,
-    .summary-secondary-label {
+    .summary-highlight-label {
       display: block;
       color: var(--navy-soft);
       font-size: 0.88rem;
       font-weight: 650;
     }
 
-    .summary-total {
-      margin-bottom: 22px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .summary-volume {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      margin: 5px 0 0;
-    }
-
-    .summary-volume strong {
-      color: #ffffff;
-      font-size: clamp(2.1rem, 4vw, 2.8rem);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.05em;
-      line-height: 1.1;
-    }
-
-    .summary-volume span {
-      color: #ffffff;
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .truck-loads {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 14px;
-      padding: 7px 11px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 999px;
-      color: #ffffff;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .summary-facts {
+    .summary-highlights {
       display: grid;
-      gap: 17px;
-      margin: 0 0 22px;
+      gap: 11px;
+      margin-bottom: 21px;
+    }
+
+    .summary-highlight {
+      padding: 14px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .summary-highlight-value {
+      display: block;
+      margin-top: 4px;
+      color: #ffffff;
+      font-size: 1.38rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .summary-highlight-total {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .summary-details {
+      display: grid;
+      gap: 11px;
+      margin: 0;
     }
 
     .summary-fact {
@@ -403,33 +391,25 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .cost-breakdown {
+    .summary-costs {
       display: grid;
-      gap: 10px;
-      padding-top: 17px;
+      gap: 9px;
+      margin-top: 18px;
+      padding-top: 13px;
       border-top: 1px solid rgba(255, 255, 255, 0.2);
     }
 
-    .cost-line {
+    .summary-cost-line {
       display: flex;
       justify-content: space-between;
       gap: 12px;
       color: var(--navy-soft);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
-    .cost-line strong {
+    .summary-cost-line strong {
       color: #ffffff;
       font-variant-numeric: tabular-nums;
-    }
-
-    .cost-total {
-      margin-top: 5px;
-      padding-top: 13px;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      font-size: 1rem;
-      font-weight: 750;
     }
 
     .summary-footnote {
@@ -577,18 +557,25 @@
         <div class="section-heading">
           <h2 id="summary-title">Project summary</h2>
         </div>
-        <div class="summary-total">
-          <span class="summary-overline">Concrete to order</span>
-          <p class="summary-volume">
-            <strong id="summary-concrete"></strong>
-            <span>cu yd</span>
-          </p>
-          <span class="truck-loads"><span aria-hidden="true">↗</span><span id="summary-trucks"></span></span>
+        <div class="summary-highlights" aria-label="Priority project totals">
+          <div class="summary-highlight">
+            <span class="summary-highlight-label">Concrete to order</span>
+            <strong id="summary-concrete" class="summary-highlight-value"></strong>
+          </div>
+          <div class="summary-highlight">
+            <span class="summary-highlight-label">Rebar to order</span>
+            <strong id="summary-rebar" class="summary-highlight-value"></strong>
+            <span id="summary-rebar-tons" class="summary-highlight-label"></span>
+          </div>
+          <div class="summary-highlight summary-highlight-total">
+            <span class="summary-highlight-label">Total material cost</span>
+            <strong id="summary-total-cost" class="summary-highlight-value"></strong>
+          </div>
         </div>
-        <dl class="summary-facts">
+        <dl class="summary-details">
           <div class="summary-fact">
-            <dt>Total rebar</dt>
-            <dd id="summary-rebar"></dd>
+            <dt>Truck loads</dt>
+            <dd id="summary-trucks"></dd>
           </div>
           <div class="summary-fact">
             <dt>Concrete cost</dt>
@@ -599,12 +586,6 @@
             <dd id="summary-rebar-cost"></dd>
           </div>
         </dl>
-        <div class="cost-breakdown">
-          <div class="cost-line cost-total">
-            <span>Total material cost</span>
-            <strong id="summary-total-cost"></strong>
-          </div>
-        </div>
         <p id="summary-footnote" class="summary-footnote"></p>
       </aside>
     </div>
@@ -811,10 +792,11 @@
         elementList.append(renderElement(element));
       }
 
-      document.getElementById("summary-concrete").textContent = formatNumber(summary.concreteOrderCuYd);
-      document.getElementById("summary-trucks").textContent = `${formatNumber(summary.truckLoads, 0)} truck loads`;
-      document.getElementById("summary-rebar").textContent =
-        `${formatNumber(summary.totalRebarLb)} lb · ${formatNumber(summary.totalRebarShortTons)} short tons`;
+      document.getElementById("summary-concrete").textContent = `${formatNumber(summary.concreteOrderCuYd)} cu yd`;
+      document.getElementById("summary-trucks").textContent = `${formatNumber(summary.truckLoads, 0)} loads`;
+      document.getElementById("summary-rebar").textContent = `${formatNumber(summary.totalRebarLb)} lb`;
+      document.getElementById("summary-rebar-tons").textContent =
+        `${formatNumber(summary.totalRebarShortTons)} short tons`;
       document.getElementById("summary-concrete-cost").textContent = formatCurrency(summary.concreteCost);
       document.getElementById("summary-rebar-cost").textContent = formatCurrency(summary.rebarCost);
       document.getElementById("summary-total-cost").textContent = formatCurrency(summary.totalCost);
