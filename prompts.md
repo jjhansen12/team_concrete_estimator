@@ -35,3 +35,9 @@
 - Asked: “pull the latest changes from github and summerize what my teamates changed from the last session”
 - Changed: Fast-forwarded `main` from `0b053c8` to `4ec2b07` and reviewed Josh Hansen's expanded PourPlan specification and prompt-log updates.
 - Worked: Yes. The specification's four calculation cases and project totals matched their expected values.
+
+## 2026-12-02 — zoepratt04
+
+- Asked: Review the look-and-feel section, suggest anything missing, and do not build anything.
+- Changed: Reviewed the section and recommended specifying a consistent visual system, responsive layouts beyond phones, accessible contrast and keyboard/focus behavior, clearer validation feedback, and key project/form states. No app or specification changes.
+- Worked: Yes. Recommendations were provided without building app features.
