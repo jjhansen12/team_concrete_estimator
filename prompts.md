@@ -77,3 +77,9 @@
 - Asked: Implement the agreed calculation improvements in `spec.md`, keep edits to the calculations section, and commit and push the changes. Approved updating affected validation expectations to keep them consistent with maximum bar spacing.
 - Changed: Clarified calculation units, waste conversion, cover and input assumptions, maximum-spacing bar counts, disabled-rebar behavior, column bar length, and full-precision totals. Updated validation cases 3 and 4 for the corrected wall bar count.
 - Worked: Yes. All four validation cases passed; changes were committed and pushed.
+
+## 2026-12-02 — zoepratt04
+
+- Asked: Review the Agent design review and Out of scope sections for necessary changes; do not build anything.
+- Changed: Reviewed both sections in context. The design-review item is an open process task; the exclusions are clear and consistent with the stated takeoff scope. No app or specification changes.
+- Worked: Yes. All four current specification calculation cases passed; no app or specification changes were made.
