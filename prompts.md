@@ -269,3 +269,9 @@
 - Asked: Explain why the GitHub Pages deployment is failing.
 - Changed: Reviewed the latest Pages workflow log and the deployment configuration. No app or workflow code changes.
 - Worked: Yes. `actions/configure-pages@v5` receives a 404 while looking up the repository's Pages site; Pages is not enabled/configured for GitHub Actions at the repository level. The app itself is not the reported failure.
+
+## 2026-12-04 — jjhansen12
+
+- Asked: “Fix the failing GitHub Actions job "deploy"” by analyzing check run `144852826919` and implementing a fix.
+- Changed: Confirmed `actions/upload-pages-artifact@v3` was given `index.html` as its path, but it expects a directory. The workflow now stages only `index.html` in a temporary directory and uploads that directory.
+- Worked: Yes. Local artifact packaging succeeded with only `index.html` in the archive; the next hosted Pages run will verify deployment.
