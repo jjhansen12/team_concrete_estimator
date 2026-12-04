@@ -275,3 +275,9 @@
 - Asked: “Fix the failing GitHub Actions job "deploy"” by analyzing check run `144852826919` and implementing a fix.
 - Changed: Confirmed `actions/upload-pages-artifact@v3` was given `index.html` as its path, but it expects a directory. The workflow now stages only `index.html` in a temporary directory and uploads that directory.
 - Worked: Yes. Local artifact packaging succeeded with only `index.html` in the archive; the next hosted Pages run will verify deployment.
+
+## 2026-12-04 — jjhansen12
+
+- Asked: “Fix the failing GitHub Actions job "deploy"” again.
+- Changed: Rechecked the failing job logs and confirmed the existing workflow fix stages `index.html` in a temporary directory before uploading the directory. Recorded that the reported failure was from the older `main` commit; no additional workflow change was needed.
+- Worked: The artifact-path correction is present on the open PR branch. A successful hosted deployment is still pending because the failed run used the earlier `main` revision.
