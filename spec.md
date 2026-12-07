@@ -10,6 +10,7 @@ PourPlan lets an estimator or small contractor build a project out of several co
 
 ## Platform and structure
 - Web app: a single `index.html` hosted on GitHub Pages. No backend, no login.
+- Save the current project settings, concrete mix catalog, and elements in browser `localStorage` after each successfully saved change, and restore them when the page loads. Provide a **Reset to example project** button that restores and saves the original example project.
 - Files in the repo:
   - `spec.md` (this file)
   - `index.html` (the app)

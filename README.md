@@ -29,8 +29,9 @@ with qualified professionals and local suppliers.
    wall panels are available for the concrete tilt-up warehouse building type.
 4. Edit or remove an element from its card. The project summary updates as you
    make valid changes; field-specific messages explain invalid inputs.
-5. Review the project totals and the element-by-element breakdown. Changes are
-   held in the current browser session and are reset when the page is reloaded.
+5. Review the project totals and the element-by-element breakdown. Saved
+   settings and elements are kept in this browser and restored when you return.
+   Use **Reset to example project** to replace them with the original example.
 
 ## Screenshots
 

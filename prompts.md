@@ -281,3 +281,9 @@
 - Asked: Commit and push the README update.
 - Changed: Verified the README update was already committed and pushed as `2e9e391`; no app or README changes were needed. Recorded this confirmation.
 - Worked: Yes. `main` is synchronized with `origin/main`.
+
+## 2026-12-07 — zoepratt04
+
+- Asked: Save the current project elements and settings to browser `localStorage` after each change, restore them on page load, and add a **Reset to example project** button without changing calculation logic.
+- Changed: Added versioned, validated local storage for project settings, mix catalog, and elements; added restoration and reset behavior with visible storage status and error handling; updated the README and spec.
+- Worked: Yes. All seven documented validation cases passed, saved settings/mixes/elements restored after reload, and reset restored the example project.

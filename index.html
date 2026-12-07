@@ -136,6 +136,12 @@
       color: var(--muted);
     }
 
+    .storage-status {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
     .primary-action {
       flex: 0 0 auto;
       min-height: 46px;
@@ -482,6 +488,11 @@
       font-size: 0.86rem;
     }
 
+    .settings-action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
     .secondary-action,
     .card-action {
       min-height: 42px;
@@ -763,6 +774,10 @@
         width: 100%;
       }
 
+      .settings-action-buttons {
+        flex-direction: column;
+      }
+
       .panel {
         padding: 18px;
       }
@@ -835,6 +850,7 @@
         <p class="eyebrow">Project takeoff</p>
         <h1 id="project-title">Loading example project</h1>
         <p id="project-description" class="page-description"></p>
+        <p id="storage-status" class="storage-status" role="status" aria-live="polite"></p>
       </div>
       <div>
         <button id="add-element-button" class="primary-action" type="button">
@@ -897,7 +913,10 @@
           </fieldset>
           <div class="settings-actions">
             <p id="settings-feedback" class="settings-feedback" role="status" aria-live="polite"></p>
-            <button class="secondary-action" type="submit">Save settings</button>
+            <div class="settings-action-buttons">
+              <button id="reset-project-button" class="secondary-action" type="button">Reset to example project</button>
+              <button class="secondary-action" type="submit">Save settings</button>
+            </div>
           </div>
         </form>
       </section>
@@ -1090,7 +1109,9 @@
       }
     };
 
+    const exampleProject = JSON.parse(JSON.stringify(appState.project));
     const project = appState.project;
+    const projectStorageKey = "pourplan-project-v1";
     const elementTypeLabels = {
       slab: "Slab",
       "spread-footing": "Spread footing",
@@ -1140,6 +1161,204 @@
     function refreshMixIndex() {
       mixById.clear();
       for (const mix of project.mixCatalog) mixById.set(mix.id, mix);
+    }
+
+    function isRecord(value) {
+      return value !== null && typeof value === "object" && !Array.isArray(value);
+    }
+
+    function isValidStoredProject(saved) {
+      if (!isRecord(saved) || saved.version !== 1 || !isRecord(saved.project)) return false;
+      const savedProject = saved.project;
+      const settings = savedProject.settings;
+      if (
+        typeof savedProject.name !== "string" ||
+        !buildingTypes.includes(savedProject.buildingType) ||
+        !isRecord(settings) ||
+        !Number.isFinite(settings.wasteFactorPercent) ||
+        settings.wasteFactorPercent < 0 ||
+        settings.wasteFactorPercent > 20 ||
+        !Number.isFinite(settings.truckCapacityCuYd) ||
+        settings.truckCapacityCuYd < 4 ||
+        settings.truckCapacityCuYd > 12 ||
+        !Number.isFinite(settings.rebarPricePerLb) ||
+        settings.rebarPricePerLb < 0 ||
+        !Number.isFinite(settings.concreteCoverIn) ||
+        settings.concreteCoverIn < 1 ||
+        settings.concreteCoverIn > 4 ||
+        !Array.isArray(savedProject.mixCatalog) ||
+        savedProject.mixCatalog.length === 0 ||
+        !Array.isArray(savedProject.elements)
+      ) {
+        return false;
+      }
+
+      const mixIds = new Set();
+      const mixNames = new Set();
+      for (const mix of savedProject.mixCatalog) {
+        if (
+          !isRecord(mix) ||
+          typeof mix.id !== "string" ||
+          !mix.id ||
+          typeof mix.name !== "string" ||
+          mix.name.trim().length === 0 ||
+          mix.name.length > 40 ||
+          ![3000, 4000, 5000].includes(mix.strengthPsi) ||
+          typeof mix.lightweight !== "boolean" ||
+          typeof mix.airEntrained !== "boolean" ||
+          !Number.isFinite(mix.pricePerCuYd) ||
+          mix.pricePerCuYd < 50 ||
+          mix.pricePerCuYd > 1000
+        ) {
+          return false;
+        }
+        const normalizedName = mix.name.toLocaleLowerCase();
+        if (mixIds.has(mix.id) || mixNames.has(normalizedName)) return false;
+        mixIds.add(mix.id);
+        mixNames.add(normalizedName);
+      }
+
+      const elementIds = new Set();
+      for (const element of savedProject.elements) {
+        if (
+          !isRecord(element) ||
+          typeof element.id !== "string" ||
+          !element.id ||
+          elementIds.has(element.id) ||
+          typeof element.name !== "string" ||
+          element.name.trim().length === 0 ||
+          !elementTypes.includes(element.type) ||
+          (element.type === "tilt-up-wall-panel" && savedProject.buildingType !== "Concrete tilt-up warehouse") ||
+          !Number.isInteger(element.quantity) ||
+          element.quantity < 1 ||
+          element.quantity > 500 ||
+          typeof element.quantityUnit !== "string" ||
+          !mixIds.has(element.mixId) ||
+          !isRecord(element.dimensions) ||
+          !isRecord(element.rebar) ||
+          typeof element.rebar.enabled !== "boolean"
+        ) {
+          return false;
+        }
+        elementIds.add(element.id);
+
+        const dimensions = element.dimensions;
+        let dimensionNames;
+        if (element.type === "slab") {
+          dimensionNames = ["lengthFt", "widthFt", "thicknessIn"];
+        } else if (element.type === "spread-footing") {
+          dimensionNames = ["lengthFt", "widthFt", "depthIn"];
+        } else if (isWallElementType(element.type)) {
+          dimensionNames = ["lengthFt", "heightFt", "thicknessIn"];
+        } else if (element.type === "column" && dimensions.shape === "round") {
+          dimensionNames = ["diameterIn", "heightFt"];
+        } else if (element.type === "column" && dimensions.shape === "rectangular") {
+          dimensionNames = ["widthIn", "depthIn", "heightFt"];
+        } else {
+          return false;
+        }
+        if (dimensionNames.some((name) => !Number.isFinite(dimensions[name]) || dimensions[name] <= 0)) {
+          return false;
+        }
+
+        if (element.rebar.enabled) {
+          if (!rebarUnitWeightsLbPerFt.has(element.rebar.barSize)) return false;
+          if (isWallElementType(element.type)) {
+            if (
+              !Number.isFinite(element.rebar.verticalSpacingIn) ||
+              element.rebar.verticalSpacingIn <= 0 ||
+              !Number.isFinite(element.rebar.horizontalSpacingIn) ||
+              element.rebar.horizontalSpacingIn <= 0 ||
+              ![1, 2].includes(element.rebar.layers)
+            ) {
+              return false;
+            }
+          } else if (element.type === "column") {
+            if (!Number.isInteger(element.rebar.verticalBars) || element.rebar.verticalBars < 1) return false;
+          } else if (!Number.isFinite(element.rebar.spacingIn) || element.rebar.spacingIn <= 0) {
+            return false;
+          }
+          if (getRebarLayoutSpans(element).some((spanIn) => !(spanIn > 2 * settings.concreteCoverIn))) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function saveProjectToLocalStorage() {
+      const storedProject = {
+        version: 1,
+        project: {
+          name: project.name,
+          buildingType: project.buildingType,
+          settings: { ...project.settings },
+          mixCatalog: project.mixCatalog.map((mix) => ({ ...mix })),
+          elements: project.elements.map((element) => ({
+            id: element.id,
+            name: element.name,
+            type: element.type,
+            quantity: element.quantity,
+            quantityUnit: element.quantityUnit,
+            dimensions: { ...element.dimensions },
+            mixId: element.mixId,
+            rebar: { ...element.rebar }
+          }))
+        }
+      };
+      try {
+        window.localStorage.setItem(projectStorageKey, JSON.stringify(storedProject));
+        document.getElementById("storage-status").textContent = "Project saved in this browser.";
+        return true;
+      } catch (error) {
+        console.error("Could not save the project to browser storage.", error);
+        document.getElementById("storage-status").textContent =
+          "Could not save this project in browser storage. Check your browser storage settings.";
+        return false;
+      }
+    }
+
+    function restoreProjectFromLocalStorage() {
+      let serializedProject;
+      try {
+        serializedProject = window.localStorage.getItem(projectStorageKey);
+      } catch (error) {
+        console.error("Could not read the project from browser storage.", error);
+        document.getElementById("storage-status").textContent =
+          "Browser storage is unavailable. The example project has been loaded.";
+        return false;
+      }
+      if (!serializedProject) return false;
+
+      let savedProject;
+      try {
+        savedProject = JSON.parse(serializedProject);
+      } catch (error) {
+        console.error("Saved project data is not valid JSON.", error);
+        document.getElementById("storage-status").textContent =
+          "Saved project data could not be read. The example project has been loaded.";
+        return false;
+      }
+      if (!isValidStoredProject(savedProject)) {
+        console.error("Saved project data does not match the supported project format.");
+        document.getElementById("storage-status").textContent =
+          "Saved project data is invalid. The example project has been loaded.";
+        return false;
+      }
+
+      const saved = savedProject.project;
+      project.name = saved.name;
+      project.buildingType = saved.buildingType;
+      project.settings = { ...saved.settings };
+      project.mixCatalog = saved.mixCatalog.map((mix) => ({ ...mix }));
+      project.elements = saved.elements.map((element) => ({
+        ...element,
+        dimensions: { ...element.dimensions },
+        rebar: { ...element.rebar },
+        results: {}
+      }));
+      refreshMixIndex();
+      return true;
     }
 
     function formatNumber(value, maximumFractionDigits = 2, minimumFractionDigits = 0) {
@@ -1857,6 +2076,7 @@
       renderMixCatalogEditor();
       renderProject();
       document.getElementById("settings-feedback").textContent = "Settings saved. Calculations updated.";
+      saveProjectToLocalStorage();
       return true;
     }
 
@@ -2033,10 +2253,24 @@
       elementForm.elements.namedItem("name").focus();
     }
 
+    function resetToExampleProject() {
+      if (!window.confirm("Reset the current project, elements, and settings to the example project?")) return;
+      Object.assign(project, JSON.parse(JSON.stringify(exampleProject)));
+      refreshMixIndex();
+      clearFormErrors(document.getElementById("project-settings-form"), "settings");
+      setMixCatalogError("");
+      renderMixCatalogEditor();
+      renderProject();
+      document.getElementById("settings-feedback").textContent = "Project reset to the example.";
+      saveProjectToLocalStorage();
+    }
+
     document.getElementById("project-settings-form").addEventListener("submit", (event) => {
       event.preventDefault();
       validateProjectSettings();
     });
+
+    document.getElementById("reset-project-button").addEventListener("click", resetToExampleProject);
 
     document.getElementById("project-settings-form").addEventListener("input", (event) => {
       const input = event.target;
@@ -2140,6 +2374,7 @@
       else project.elements[index] = element;
       elementDialog.close();
       renderProject();
+      saveProjectToLocalStorage();
     });
 
     document.getElementById("element-list").addEventListener("click", (event) => {
@@ -2155,11 +2390,18 @@
       if (window.confirm(`Remove "${element.name}" from this takeoff?`)) {
         project.elements = project.elements.filter((item) => item.id !== element.id);
         renderProject();
+        saveProjectToLocalStorage();
       }
     });
 
+    const restoredSavedProject = restoreProjectFromLocalStorage();
     renderMixCatalogEditor();
     renderProject();
+    if (restoredSavedProject) {
+      document.getElementById("storage-status").textContent = "Restored your saved project from this browser.";
+    } else if (!document.getElementById("storage-status").textContent) {
+      document.getElementById("storage-status").textContent = "Saved changes stay in this browser.";
+    }
   </script>
 </body>
 </html>
