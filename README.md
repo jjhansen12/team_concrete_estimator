@@ -39,8 +39,14 @@ with qualified professionals and local suppliers.
 
 ## Screenshots
 
-Screenshots are not included yet. The live app shows the current desktop and
-mobile layouts.
+Here is the general layout for the website.
+<img width="1175" height="602" alt="image" src="https://github.com/user-attachments/assets/94b11328-bfae-41eb-af63-d4614ce0e7a3" />
+This image shows the elements you can add for concrete and rebar.
+<img width="1036" height="608" alt="image" src="https://github.com/user-attachments/assets/536acff6-0fe9-42d1-ba84-47a69b56ae09" />
+Here we can see the features of resetting to the original example, saving settings, and exporting the CSV for the project details.
+<img width="715" height="239" alt="image" src="https://github.com/user-attachments/assets/dbbb143e-832f-4ac9-a5b1-f10d5f76d15e" />
+
+
 
 ## Team contributions
 
