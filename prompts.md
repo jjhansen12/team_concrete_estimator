@@ -275,3 +275,9 @@
 - Asked: Update the root README with a friendly app overview, audience, usage and run instructions, team contributions, and links to resources/data sources; screenshots may be omitted.
 - Changed: Rewrote the README with a direct live-app link, local no-install instructions, a short user guide, persistence and planning-estimate notes, team contributions, and GitHub Pages documentation links. Clarified that the app uses no external data feeds and noted that screenshots are not included yet.
 - Worked: Yes. The README covers the requested topics, and the live GitHub Pages app was opened successfully in the browser. Screenshot images were intentionally not added.
+
+## 2026-12-07 — zoepratt04
+
+- Asked: Commit and push the README update.
+- Changed: Verified the README update was already committed and pushed as `2e9e391`; no app or README changes were needed. Recorded this confirmation.
+- Worked: Yes. `main` is synchronized with `origin/main`.
