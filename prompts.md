@@ -269,3 +269,9 @@
 - Asked: Explain why the GitHub Pages deployment is failing.
 - Changed: Reviewed the latest Pages workflow log and the deployment configuration. No app or workflow code changes.
 - Worked: Yes. `actions/configure-pages@v5` receives a 404 while looking up the repository's Pages site; Pages is not enabled/configured for GitHub Actions at the repository level. The app itself is not the reported failure.
+
+## 2026-12-07 — zoepratt04
+
+- Asked: Update the root README with a friendly app overview, audience, usage and run instructions, team contributions, and links to resources/data sources; screenshots may be omitted.
+- Changed: Rewrote the README with a direct live-app link, local no-install instructions, a short user guide, persistence and planning-estimate notes, team contributions, and GitHub Pages documentation links. Clarified that the app uses no external data feeds and noted that screenshots are not included yet.
+- Worked: Yes. The README covers the requested topics, and the live GitHub Pages app was opened successfully in the browser. Screenshot images were intentionally not added.

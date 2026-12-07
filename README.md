@@ -1,15 +1,56 @@
 # PourPlan
 
-PourPlan is a single-page concrete and rebar takeoff estimator for project planning. It calculates concrete volume and order quantity, truck loads, rebar weight, and estimated material costs.
+**Concrete and rebar takeoff estimates for small projects.**
 
-**Deployment URL:** [PourPlan on GitHub Pages](https://jjhansen12.github.io/team_concrete_estimator/)
+PourPlan helps estimate concrete quantities, truck loads, rebar, and material
+costs for slabs, spread footings, foundation walls, columns, and tilt-up wall
+panels.
 
-## Using the app
+## Who it is for
 
-The app opens with an example project based on Validation case 4. Add or edit elements, choose a building type and concrete mix, and adjust project assumptions to update the takeoff and summary. Input errors appear beside the affected fields.
+PourPlan is for construction estimators, project engineers, and small
+contractors preparing a quick material takeoff or bid. It is a planning aid,
+not a structural design or code-checking tool. Confirm dimensions and prices
+with qualified professionals and local suppliers.
 
-PourPlan provides planning estimates, not structural design or code checks. Confirm material prices and project requirements with qualified professionals and local suppliers.
+## Open or run the app
 
-## Deployment
+- **Live app:** [Open PourPlan on GitHub Pages](https://jjhansen12.github.io/team_concrete_estimator/)
+- **Run locally:** Open [`index.html`](./index.html) in a modern web browser.
+  No packages or local server are required.
 
-Before the first deployment, a repository administrator must open **Settings → Pages → Build and deployment** and set the source to **GitHub Actions**. The workflow token cannot create the Pages site for this repository. Once Pages is enabled, the workflow in `.github/workflows/pages.yml` publishes `index.html` whenever changes are pushed to `main`. The app has no build step or backend.
+## How to use PourPlan
+
+1. Start with the example project, or edit its project settings.
+2. Set concrete waste, truck capacity, concrete cover, and rebar price. You can
+   also edit the concrete mix catalog and its planning prices.
+3. Use **Add element** to enter a slab, footing, foundation wall, or column.
+   Choose its dimensions, quantity, concrete mix, and rebar details. Tilt-up
+   wall panels are available for the concrete tilt-up warehouse building type.
+4. Edit or remove an element from its card. The project summary updates as you
+   make valid changes; field-specific messages explain invalid inputs.
+5. Review the project totals and the element-by-element breakdown. Changes are
+   held in the current browser session and are reset when the page is reloaded.
+
+## Screenshots
+
+Screenshots are not included yet. The live app shows the current desktop and
+mobile layouts.
+
+## Team contributions
+
+- **Zoe Pratt:** Set up the project structure and responsive app shell; built
+  the example project, settings, element forms, and field-level validation.
+- **Josh Hansen:** Specified the concrete and rebar formulas and validation
+  cases; implemented the concrete and rebar calculation engines.
+- **Ty Dowdle:** Specified and implemented building-type suggestions, concrete
+  mix management, mix-based pricing, and tilt-up panel rules; worked on final
+  integration, validation, and GitHub Pages deployment.
+
+## Resources and data sources
+
+- [GitHub Pages documentation](https://docs.github.com/en/pages)
+- [GitHub's Pages deployment action](https://github.com/actions/deploy-pages)
+- **Data sources:** PourPlan does not use external data feeds or material-price
+  datasets. The built-in mix and rebar prices are editable planning assumptions;
+  get current prices from local suppliers.
