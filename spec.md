@@ -111,7 +111,7 @@ For these takeoff formulas, inset each bar by c at each end; bar length is span 
 
 ## Outputs
 - For each element, show its name, type, quantity, calculated concrete volume (cu yd), concrete order quantity including waste (cu yd), and rebar weight (lb). Keep calculated volume distinct from order quantity.
-- Project Summary, large and easy to find: total concrete to order (cu yd), truck loads, total rebar (lb and tons), concrete cost, rebar cost, and total cost.
+- Project Summary, large and easy to find: total concrete to order (cu yd), truck loads, total rebar (lb and tons), concrete cost, rebar cost, and total cost. Keep it visible while scrolling on wide screens; place it below the element list in normal page flow on narrow screens.
 - Show an element-by-element breakdown with quantities. Use a table on wider screens and stacked cards on phones; avoid horizontal scrolling.
 - A bar chart of concrete by element is optional; prioritize the summary and element details.
 - Display concrete volumes and rebar weights to two decimal places, costs to two decimal places, and truck loads as whole loads. Calculate totals using unrounded values.

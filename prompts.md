@@ -287,3 +287,9 @@
 - Asked: Save the current project elements and settings to browser `localStorage` after each change, restore them on page load, and add a **Reset to example project** button without changing calculation logic.
 - Changed: Added versioned, validated local storage for project settings, mix catalog, and elements; added restoration and reset behavior with visible storage status and error handling; updated the README and spec.
 - Worked: Yes. All seven documented validation cases passed, saved settings/mixes/elements restored after reload, and reset restored the example project.
+
+## 2026-12-07 — zoepratt04
+
+- Asked: Keep the Project Summary visible while scrolling so it remains accessible during project updates.
+- Changed: Made the summary sticky in the wide, two-column layout while keeping it in normal flow below the elements on narrower screens; documented the responsive behavior in the spec.
+- Worked: Yes. Browser checks confirmed that the summary stays at the viewport top while scrolling on wide screens, remains below the element list on narrow screens, and does not cause horizontal overflow. All documented calculation validation cases passed.

@@ -328,6 +328,8 @@
     .summary-panel {
       grid-area: summary;
       min-width: 0;
+      position: sticky;
+      top: 20px;
     }
 
     .panel,
@@ -724,6 +726,10 @@
           "elements"
           "summary";
         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .summary-panel {
+        position: static;
       }
 
       .settings-grid {
