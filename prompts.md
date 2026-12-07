@@ -293,3 +293,9 @@
 - Asked: Keep the Project Summary visible while scrolling so it remains accessible during project updates.
 - Changed: Made the summary sticky in the wide, two-column layout while keeping it in normal flow below the elements on narrower screens; documented the responsive behavior in the spec.
 - Worked: Yes. Browser checks confirmed that the summary stays at the viewport top while scrolling on wide screens, remains below the element list on narrow screens, and does not cause horizontal overflow. All documented calculation validation cases passed.
+
+## 2026-12-07 — zoepratt04
+
+- Asked: Add an Export CSV button for the elements and project summary, plus a Print button that prints only those sections in a clean layout, without changing calculation logic.
+- Changed: Added a CSV download with element details and summary metrics, print controls and print-specific styling, and updated the README and spec.
+- Worked: Yes. Browser checks confirmed the CSV includes element and summary data with consistent columns and safe quoting, and print mode hides settings/actions while showing the project title, elements, and summary. All documented calculation validation cases passed.

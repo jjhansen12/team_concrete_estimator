@@ -113,11 +113,10 @@ For these takeoff formulas, inset each bar by c at each end; bar length is span 
 - For each element, show its name, type, quantity, calculated concrete volume (cu yd), concrete order quantity including waste (cu yd), and rebar weight (lb). Keep calculated volume distinct from order quantity.
 - Project Summary, large and easy to find: total concrete to order (cu yd), truck loads, total rebar (lb and tons), concrete cost, rebar cost, and total cost. Keep it visible while scrolling on wide screens; place it below the element list in normal page flow on narrow screens.
 - Show an element-by-element breakdown with quantities. Use a table on wider screens and stacked cards on phones; avoid horizontal scrolling.
+- Provide an **Export CSV** button that downloads the element details and project summary, and a **Print** button whose print stylesheet shows only the project title, elements, and summary in a clean layout.
 - A bar chart of concrete by element is optional; prioritize the summary and element details.
 - Display concrete volumes and rebar weights to two decimal places, costs to two decimal places, and truck loads as whole loads. Calculate totals using unrounded values.
 - Show units with all quantities; format currency with a dollar sign and commas.
-- To-Do (stretch): download the summary as CSV
-
 ## Look and feel
 Use a clean, professional style with white cards, consistent spacing, and one construction accent color (orange or blue). Keep the Add element action obvious and the Project Summary easy to find. Use readable text, sufficient contrast, and clear field labels with units. On narrow screens, stack the element cards and put the summary below the list; on wider screens, show the list and summary side by side. On phones, avoid horizontal scrolling and make controls easy to tap. All controls must be keyboard operable with a visible focus indicator. Show validation errors as clear text near the affected fields, not by color alone, and do not calculate invalid inputs. Load the example project from Validation case 4 when the app first opens.
 

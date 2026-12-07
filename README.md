@@ -32,6 +32,9 @@ with qualified professionals and local suppliers.
 5. Review the project totals and the element-by-element breakdown. Saved
    settings and elements are kept in this browser and restored when you return.
    Use **Reset to example project** to replace them with the original example.
+6. Use **Export CSV** to download the element details and project summary, or
+   use **Print** for a clean print layout containing the project title, elements,
+   and summary.
 
 ## Screenshots
 

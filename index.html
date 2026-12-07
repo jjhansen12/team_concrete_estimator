@@ -711,6 +711,13 @@
       font-size: 0.82rem;
     }
 
+    .summary-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+    }
+
     .site-footer {
       width: min(1200px, 100%);
       margin: 0 auto;
@@ -829,6 +836,110 @@
 
       .site-footer {
         padding: 0 16px 24px;
+      }
+    }
+
+    @media print {
+      @page {
+        margin: 0.5in;
+      }
+
+      body {
+        background: #ffffff;
+        color: #111111;
+        font-size: 10pt;
+      }
+
+      .site-header,
+      .page-heading .eyebrow,
+      .page-heading .page-description,
+      .page-heading .storage-status,
+      #add-element-button,
+      .settings-panel,
+      .element-card-actions,
+      .summary-actions,
+      #export-status,
+      .site-footer {
+        display: none !important;
+      }
+
+      main {
+        width: auto;
+        margin: 0;
+        padding: 0;
+      }
+
+      .page-heading {
+        display: block;
+        margin-bottom: 14pt;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 18pt;
+      }
+
+      .project-layout {
+        display: block;
+      }
+
+      .elements-panel {
+        margin-bottom: 18pt;
+      }
+
+      .element-list {
+        gap: 8pt;
+      }
+
+      .element-card,
+      .summary-panel {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+
+      .element-card {
+        padding: 12pt;
+        border-color: #aaaaaa;
+      }
+
+      .element-type,
+      .result-label {
+        color: #333333;
+      }
+
+      .summary-panel {
+        position: static;
+        padding: 14pt;
+        border: 1px solid #777777;
+        background: #ffffff;
+        color: #111111;
+      }
+
+      .summary-material {
+        padding: 10pt;
+        border-color: #bbbbbb;
+        background: #ffffff;
+      }
+
+      .summary-material-values dt,
+      .summary-subvalue,
+      .summary-material-note,
+      .summary-footnote {
+        color: #333333;
+      }
+
+      .summary-material-values dd {
+        color: #111111;
+      }
+
+      .summary-total {
+        border: 1px solid #aaaaaa;
+        background: #eeeeee;
+      }
+
+      .summary-total-label,
+      .summary-total-value {
+        color: #111111;
       }
     }
 
@@ -979,6 +1090,11 @@
           <strong id="summary-total-cost" class="summary-total-value"></strong>
         </div>
         <p id="summary-footnote" class="summary-footnote"></p>
+        <div class="summary-actions">
+          <button id="export-csv-button" class="secondary-action" type="button">Export CSV</button>
+          <button id="print-button" class="secondary-action" type="button">Print</button>
+        </div>
+        <p id="export-status" class="summary-footnote" role="status" aria-live="polite" hidden></p>
       </aside>
     </div>
   </main>
@@ -1565,6 +1681,11 @@
       return `${bar}; up to ${formatNumber(element.rebar.spacingIn, 0)} in o.c. each way`;
     }
 
+    function getRebarLayoutLabel(element) {
+      if (!isWallElementType(element.type) || !element.rebar.enabled) return "";
+      return `${formatNumber(element.results.verticalBars, 0)} vertical bars at ${formatNumber(element.results.actualVerticalSpacingIn)} in o.c.; ${formatNumber(element.results.horizontalBars, 0)} horizontal bars at ${formatNumber(element.results.actualHorizontalSpacingIn)} in o.c.`;
+    }
+
     function renderElement(element) {
       const card = createNode("article", "element-card");
       card.dataset.elementId = element.id;
@@ -1596,13 +1717,8 @@
       addDefinitionItem(details, "Rebar", getRebarLabel(element));
 
       const results = createNode("div", "element-results");
-      if (isWallElementType(element.type) && element.rebar.enabled) {
-        addDefinitionItem(
-          details,
-          "Rebar layout",
-          `${formatNumber(element.results.verticalBars, 0)} vertical bars at ${formatNumber(element.results.actualVerticalSpacingIn)} in o.c.; ${formatNumber(element.results.horizontalBars, 0)} horizontal bars at ${formatNumber(element.results.actualHorizontalSpacingIn)} in o.c.`
-        );
-      }
+      const rebarLayout = getRebarLayoutLabel(element);
+      if (rebarLayout) addDefinitionItem(details, "Rebar layout", rebarLayout);
       const metrics = [
         ["Calculated volume", `${formatNumber(element.results.volumeCuYd, 2, 2)} cu yd`],
         ["Order including waste", `${formatNumber(element.results.orderCuYd, 2, 2)} cu yd`],
@@ -1656,6 +1772,75 @@
       document.getElementById("summary-total-cost").textContent = formatCurrency(summary.totalCost);
       document.getElementById("summary-footnote").textContent =
         `Includes ${formatNumber(settings.wasteFactorPercent, 0)}% concrete waste.`;
+    }
+
+    function toCsvField(value) {
+      const text = String(value ?? "");
+      const safeText = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+      return `"${safeText.replace(/"/g, '""')}"`;
+    }
+
+    function exportProjectCsv() {
+      const { settings, elements, summary } = project;
+      const emptyColumns = Array(7).fill("");
+      const emptyCsvRow = Array(10).fill("");
+      const sectionRow = (title) => [title, ...Array(9).fill("")];
+      const summaryRow = (metric, value, unit) => [metric, value, unit, ...emptyColumns];
+      const rows = [
+        ["Project", project.name, ...Array(8).fill("")],
+        emptyCsvRow,
+        sectionRow("Elements"),
+        [
+          "Name",
+          "Type",
+          "Quantity",
+          "Quantity unit",
+          "Dimensions",
+          "Concrete mix",
+          "Calculated volume (cu yd)",
+          "Order including waste (cu yd)",
+          "Rebar weight (lb)",
+          "Rebar details"
+        ],
+        ...elements.map((element) => [
+          element.name,
+          elementTypeLabels[element.type],
+          formatNumber(element.quantity, 0),
+          element.quantityUnit,
+          getDimensionsLabel(element),
+          getMixLabel(mixById.get(element.mixId), true),
+          formatNumber(element.results.volumeCuYd, 2, 2),
+          formatNumber(element.results.orderCuYd, 2, 2),
+          formatNumber(element.results.rebarWeightLb, 2, 2),
+          [getRebarLabel(element), getRebarLayoutLabel(element)].filter(Boolean).join("; ")
+        ]),
+        emptyCsvRow,
+        sectionRow("Project summary"),
+        ["Metric", "Value", "Unit", ...emptyColumns],
+        summaryRow("Concrete to order", formatNumber(summary.concreteOrderCuYd, 2, 2), "cu yd"),
+        summaryRow("Truck loads", formatNumber(summary.truckLoads, 0), "loads"),
+        summaryRow("Truck capacity", formatNumber(settings.truckCapacityCuYd), "cu yd per truck"),
+        summaryRow("Rebar to order", formatNumber(summary.totalRebarLb, 2, 2), "lb"),
+        summaryRow("Rebar to order", formatNumber(summary.totalRebarShortTons, 2, 2), "short tons"),
+        summaryRow("Concrete cost", formatCurrency(summary.concreteCost), "USD"),
+        summaryRow("Rebar cost", formatCurrency(summary.rebarCost), "USD"),
+        summaryRow("Total material cost", formatCurrency(summary.totalCost), "USD"),
+        summaryRow("Concrete waste", formatNumber(settings.wasteFactorPercent), "%")
+      ];
+      const csv = `\uFEFF${rows.map((row) => row.map(toCsvField).join(",")).join("\r\n")}`;
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const projectSlug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      link.href = url;
+      link.download = `pourplan-${projectSlug || "project"}.csv`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      const exportStatus = document.getElementById("export-status");
+      exportStatus.hidden = false;
+      exportStatus.textContent = "CSV download started.";
     }
 
     function makeElementField(container, labelText, name, value, options = {}) {
@@ -2277,6 +2462,8 @@
     });
 
     document.getElementById("reset-project-button").addEventListener("click", resetToExampleProject);
+    document.getElementById("export-csv-button").addEventListener("click", exportProjectCsv);
+    document.getElementById("print-button").addEventListener("click", () => window.print());
 
     document.getElementById("project-settings-form").addEventListener("input", (event) => {
       const input = event.target;
