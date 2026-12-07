@@ -21,7 +21,8 @@ with qualified professionals and local suppliers.
 
 ## How to use PourPlan
 
-1. Start with the example project, or edit its project settings.
+1. Start with the example project, or edit its project name and settings. Saving
+   the name updates the page title and includes it in the exported CSV.
 2. Set concrete waste, truck capacity, concrete cover, and rebar price. You can
    also edit the concrete mix catalog and its planning prices.
 3. Use **Add element** to enter a slab, footing, foundation wall, or column.

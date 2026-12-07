@@ -371,6 +371,10 @@
       gap: 16px 20px;
     }
 
+    .project-name-field {
+      grid-column: 1 / -1;
+    }
+
     .settings-value {
       display: block;
       margin-top: 4px;
@@ -987,6 +991,11 @@
         </div>
         <form id="project-settings-form" novalidate>
           <div class="settings-grid">
+            <div class="form-field project-name-field">
+              <label for="setting-project-name">Project name</label>
+              <input id="setting-project-name" name="projectName" type="text" maxlength="60" required aria-describedby="setting-error-projectName">
+              <span id="setting-error-projectName" class="field-error" aria-live="polite"></span>
+            </div>
             <div class="form-field">
               <label for="setting-building-type">Building type</label>
               <select id="setting-building-type" name="buildingType" required aria-describedby="setting-error-buildingType">
@@ -1295,6 +1304,8 @@
       const settings = savedProject.settings;
       if (
         typeof savedProject.name !== "string" ||
+        savedProject.name.trim().length === 0 ||
+        savedProject.name.length > 60 ||
         !buildingTypes.includes(savedProject.buildingType) ||
         !isRecord(settings) ||
         !Number.isFinite(settings.wasteFactorPercent) ||
@@ -1741,6 +1752,7 @@
       document.getElementById("project-title").textContent = project.name;
       document.getElementById("project-description").textContent =
         `${project.buildingType} · Calculations update as you edit`;
+      document.getElementById("setting-project-name").value = project.name;
       document.getElementById("setting-building-type").value = project.buildingType;
       document.getElementById("element-count").textContent =
         `${elements.length} ${elements.length === 1 ? "element" : "elements"}`;
@@ -2215,6 +2227,7 @@
     function validateProjectSettings() {
       const form = document.getElementById("project-settings-form");
       clearFormErrors(form, "settings");
+      const projectName = form.elements.namedItem("projectName").value.trim();
       const buildingType = form.elements.namedItem("buildingType").value;
       const mixes = readMixCatalogForm();
       const values = {
@@ -2224,6 +2237,7 @@
         concreteCoverIn: form.elements.namedItem("concreteCoverIn").value === "" ? NaN : Number(form.elements.namedItem("concreteCoverIn").value)
       };
       const checks = [
+        ["projectName", projectName.length >= 1 && projectName.length <= 60, "Enter a project name from 1 to 60 characters."],
         ["buildingType", buildingTypes.includes(buildingType), "Choose a building type."],
         ["wasteFactorPercent", Number.isFinite(values.wasteFactorPercent) && values.wasteFactorPercent >= 0 && values.wasteFactorPercent <= 20, "Enter a waste factor from 0% to 20%."],
         ["truckCapacityCuYd", Number.isFinite(values.truckCapacityCuYd) && values.truckCapacityCuYd >= 4 && values.truckCapacityCuYd <= 12, "Enter a truck capacity from 4 to 12 cu yd."],
@@ -2260,6 +2274,7 @@
         form.elements.namedItem("concreteCoverIn").focus();
         return false;
       }
+      project.name = projectName;
       project.buildingType = buildingType;
       project.settings = values;
       project.mixCatalog = mixes;

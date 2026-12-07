@@ -27,6 +27,7 @@ PourPlan lets an estimator or small contractor build a project out of several co
 ## Inputs
 
 ### Project settings
+- Project name: text box, 1 to 60 characters, default "Example project"; saved with project settings and included in CSV exports
 - Building type: dropdown (Residential home, Commercial building, Concrete tilt-up warehouse), default Residential home
   - Show suggested element types and starting defaults based on this selection.
   - Tilt-up wall panel is available only when Concrete tilt-up warehouse is selected.

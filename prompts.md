@@ -299,3 +299,9 @@
 - Asked: Add an Export CSV button for the elements and project summary, plus a Print button that prints only those sections in a clean layout, without changing calculation logic.
 - Changed: Added a CSV download with element details and summary metrics, print controls and print-specific styling, and updated the README and spec.
 - Worked: Yes. Browser checks confirmed the CSV includes element and summary data with consistent columns and safe quoting, and print mode hides settings/actions while showing the project title, elements, and summary. All documented calculation validation cases passed.
+
+## 2026-12-07 — zoepratt04
+
+- Asked: Make the project name editable instead of "Example project" and include the name in the CSV export.
+- Changed: Added a validated project-name field to settings; saving it updates the page title and persists it for CSV metadata and filename. Updated the README and spec.
+- Worked: Yes. Browser checks confirmed trimmed names save and restore, blank names are rejected without overwriting the saved name, and the CSV includes the custom project name and filename. All documented calculation validation cases passed.
